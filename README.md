@@ -1,12 +1,22 @@
 # WeatherForge Warehouse
 
-**David Braun · SEIS 732 · P1 draft for peer diagnosis · P0 instructor approval pending**
+**David Braun · SEIS 732 · P2 implementation prepared; BigQuery execution pending · P0 approved**
 
 WeatherForge Warehouse proposes a historical storm-event dashboard for **an insurance analyst responsible for catastrophe preparedness in Minnesota**. County, hazard, and month comparisons would help shortlist historical cases for investigation and preparedness exercises. This is a classroom use-case hypothesis; insurer demand and business benefit have not been validated.
 
-## Current milestone: P1
+## Current milestone: P2
 
-The [P1 plan](docs/p1-plan.md) defines the event grain, dimensional model, history behavior, and planned Raw → Curated → Serving build. The warehouse and dashboard remain planned.
+Start with the [P2 build note](docs/p2-build.md): it links the ingestion, curation, and acceptance scripts, identifies the exact objects and run order, and separates prepared code from observed results. **P2 is not ready for submission until one BigQuery build succeeds and its actual counts and two acceptance-check results are recorded.** No new BigQuery execution is claimed by this repository update.
+
+The [P1 plan](docs/p1-plan.md) defines the event grain, dimensional model, and history behavior. Chandler's November 10 feedback confirms P0 approval and rates the shown P1 criteria **C1 Advanced** and **C2 Proficient**. He recommends one complete capture with reconciled event counts and a clearer account of which pieces work.
+
+| Component | Current evidence |
+| --- | --- |
+| P0 source feasibility | Executed October 21, 2026; dated results retained below. |
+| P1 model and history plan | Assessed by Chandler; feedback recorded in the plan. |
+| P2 Raw and Curated code | Prepared in `sql/02_ingest.sql` and `sql/03_curate.sql`; BigQuery execution **NOT RUN** for this update. |
+| P2 acceptance code | Prepared in `sql/04_acceptance.sql`; BigQuery observed results **NOT RUN**. |
+| P3 Serving, publication, rerun, and correction/history demonstrations | Planned; a `curated_ready` capture is not a published report. |
 
 **Primary question:** Which Minnesota counties had the most distinct reported events for a selected hazard in 2024?
 
@@ -22,7 +32,12 @@ David's longer-term WeatherForge goals include weather-related alerts and foreca
 
 | File | Purpose |
 | --- | --- |
-| [docs/p1-plan.md](docs/p1-plan.md) | Four required P1 tasks, reused observed grain evidence, model/history decisions, checks, and pending feedback memo |
+| [docs/p2-build.md](docs/p2-build.md) | P2 run order, object and grain definitions, acceptance results to complete, field trace, and P3 boundary |
+| [sql/02_ingest.sql](sql/02_ingest.sql) | Preserve one full annual nine-field Raw capture and its registry record |
+| [sql/03_curate.sql](sql/03_curate.sql) | Validate captured input and build event facts with dimensions |
+| [sql/04_acceptance.sql](sql/04_acceptance.sql) | Check Curated grain/joins and independently reconcile Raw events to Curated counts |
+| [tests/test_p2_sql_logic.py](tests/test_p2_sql_logic.py) | Local synthetic checks of the SQL logic; these do not replace BigQuery execution |
+| [docs/p1-plan.md](docs/p1-plan.md) | P1 model/history decisions, observed grain evidence, and November 10 feedback memo |
 | [docs/model.svg](docs/model.svg) | Event snapshot fact, dimensions, keys, measures, and relationships |
 | [sql/01_source_profile.sql](sql/01_source_profile.sql) | Focused reproduction of the P0 grain check and additional unexecuted diagnostics |
 | [docs/p0-feasibility.md](docs/p0-feasibility.md) | P0 proposal and need-to-source fit |
@@ -31,7 +46,7 @@ David's longer-term WeatherForge goals include weather-related alerts and foreca
 
 ## Recorded source evidence
 
-NOAA/NCEI Storm Events is distributed through BigQuery public data. **Codex completed P0 Q1–Q3 on October 21, 2026**, in project `seis-732-david`, location **US**. P1 reuses those dated results; no new BigQuery execution is claimed.
+NOAA/NCEI Storm Events is distributed through BigQuery public data. **Codex completed P0 Q1–Q3 on October 21, 2026**, in project `seis-732-david`, location **US**. These are historical profiling results, not observed P2 results or fixed acceptance thresholds for a later capture.
 
 - Verified source: `bigquery-public-data.noaa_historic_severe_storms.storms_2024`; the nine requested fields had the expected types.
 - Selected population: **885 source rows / 809 distinct event IDs**, across 80 county codes, four hazards, and April–September 2024.
@@ -42,18 +57,17 @@ Counts describe reported events and observed coverage. They do not prove reporti
 
 ## Review and submission
 
-David reports reviewing the plan and diagram. As of October 28, David reports **no instructor or peer feedback yet**. P0 approval remains pending. P1 is a draft for peer diagnosis; its final memo must record actual feedback, revisions adopted, revisions not adopted and why, and the remaining uncertainty.
+David supplied Chandler's November 10 Canvas feedback on December 1. The [P1 feedback memo](docs/p1-plan.md#change-memo-and-feedback-status) now records the approval, endorsed event/location separation and complete-capture history approach, and the requested implementation clarity. No peer feedback has been supplied for this update. The feedback does not request a separate P1 resubmission.
 
-Before submitting P1, complete the feedback memo after diagnosis, commit the revision, and ensure the P1 files are on the branch the instructor will open. Canvas accepts the repository link; include the plan path for clarity:
+For P2, finish the [build-note evidence](docs/p2-build.md), commit the code and actual results, and submit the repository URL plus that submission commit's link or short identifier in Canvas. Identify the build-note path. Do not submit a code-only preparation commit as evidence of a successful build.
 
 ```text
 Repository: https://github.com/DavidBraun777/WeatherForge-Warehouse
-P1 plan: docs/p1-plan.md
-Model: docs/model.svg
-Grain check: sql/01_source_profile.sql
+P2 build note: docs/p2-build.md
+Submission commit: <commit containing the successful build's observed evidence>
 ```
 
-The repository is public. No claim is made that the instructor has approved the scope or reviewed this draft. AI/tool assistance and verification are disclosed in each milestone's plan.
+The repository is public. P0 approval and P1 assessment do not establish P2 completion. AI/tool assistance and verification are disclosed in each milestone's note.
 
 ## Prior work and attribution
 

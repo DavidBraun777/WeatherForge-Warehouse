@@ -1,6 +1,6 @@
 # P0 feasibility results
 
-**Q1–Q3 completed by Codex on October 21, 2026, America/Chicago (CDT, UTC−05:00).** These are recorded BigQuery metadata and aggregate findings, not source-record extracts. David reports reviewing the proposal, SQL, and results. Instructor P0 approval is pending review.
+**Q1–Q3 completed by Codex on October 21, 2026, America/Chicago (CDT, UTC−05:00).** These are recorded BigQuery metadata and aggregate findings, not source-record extracts. David reports reviewing the proposal, SQL, and results. **Status update, December 1:** Chandler confirmed P0 approval in his November 10 P1 feedback. The query measurements below remain the October 21 evidence; this approval update does not claim a new BigQuery run.
 
 ## 1. Source and access
 
@@ -108,14 +108,14 @@ The query returned one row, transcribed from BigQuery's aggregate JSON result. I
 
 Target begin times span April 16–September 21, 2024, with records in six months. The full source's observed begin times span January 1–December 31. This supports describing the recorded monthly distribution for 2024; six target months do not establish recurring seasonality, prove missing reporting in the other months, or imply exposure-adjusted risk. County codes have not been independently matched to county boundaries, and observed date ranges do not prove complete reporting.
 
-**P1 grain/key decision remains open.** Thirty-nine target event IDs appear on multiple source rows, accounting for the difference between 885 rows and 809 IDs. Google's [importer](https://github.com/GoogleCloudPlatform/public-datasets-pipelines/blob/main/datasets/noaa/pipelines/_images/run_csv_transform_kub/csv_transform.py) joins event details to multiple locations, so repetition can be legitimate. Zero target IDs have conflicting county-code/hazard/begin-time combinations in this check. This does not test global ID consistency outside the target, county-name agreement, or uniqueness of an event-location key. No rows were deleted and no final deduplication rule was selected. P1 must establish the event fact grain and key, date semantics, and treatment of location rows and exceptions.
+**At the P0 stage, the P1 grain/key decision remained open.** Thirty-nine target event IDs appear on multiple source rows, accounting for the difference between 885 rows and 809 IDs. Google's [importer](https://github.com/GoogleCloudPlatform/public-datasets-pipelines/blob/main/datasets/noaa/pipelines/_images/run_csv_transform_kub/csv_transform.py) joins event details to multiple locations, so repetition can be legitimate. Zero target IDs have conflicting county-code/hazard/begin-time combinations in this check. This does not test global ID consistency outside the target, county-name agreement, or uniqueness of an event-location key. No rows were deleted and no final deduplication rule was selected by P0. The subsequent [P1 plan](../docs/p1-plan.md) defines the event-per-capture fact grain, date semantics, and retention of location rows in Raw; P2 still requires its own observed implementation evidence.
 
 ## 4. Repository access and review status
 
 - **Repository:** [WeatherForge-Warehouse](https://github.com/DavidBraun777/WeatherForge-Warehouse), verified public through GitHub repository metadata on October 21 and rechecked on October 27, 2026.
 - **Instructor access:** The repository is public; no `37chandler` invitation is required. The final handoff identifies the fixed commit retrieved from GitHub after the documentation update, avoiding a self-referential SHA in this file. No claim is made that the instructor has personally opened it.
 - **David's personal review:** David reports reviewing the preceding proposal, SQL, and results. His clarifications select insurance analysts as the primary audience and retain alerts/claims forecasting as longer-term goals. He identified the row-versus-event distinction as unclear; it is explained in [proposal section 8](../docs/p0-feasibility.md#8-first-p1-decision) and remains a P1 learning/modeling issue. No personal execution of the recorded queries or independent mastery is claimed.
-- **Instructor P0 decision:** **Pending review.** Approval follows submission; no acceptance is promised.
+- **Instructor P0 decision:** Pending at the October review; **approval confirmed in Chandler's November 10 P1 feedback**, recorded here on December 1.
 - **Measurement blockers:** None for Q1–Q3. The event-grain decision is intentionally deferred to P1.
 
 ## 5. October 27 documentation review
