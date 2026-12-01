@@ -104,7 +104,7 @@ The latest ranking reverses; the earlier ranking remains available. An overwrite
 
 ## 3. Plan the build and its checks
 
-The identifiers below define the P1 design in `seis-732-david`, location `US`. P2 scripts now prepare the Raw and Curated objects, but their BigQuery creation and observed results remain **NOT RUN** for this update. See the [P2 build note](p2-build.md) for the executable order and evidence still required. Serving remains planned for P3.
+The identifiers below define the P1 design in `seis-732-david`, location `US`. The P2 Raw and Curated objects were created and verified on December 1, 2026 for capture `p2_20261201_01`; both independent acceptance checks passed with zero violations. See the [P2 build note](p2-build.md) for the executed SQL revision, observed counts, and BigQuery job evidence. Serving remains planned for P3.
 
 | Layer | Planned objects | Responsibility |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ The identifiers below define the P1 design in `seis-732-david`, location `US`. P
 
 **Largest remaining limitation:** One year's reported-event counts do not measure insured exposure, expected claims, or long-term weather risk. Version history begins with captures actually retained by this warehouse. The October 21 aggregate P0 results are evidence, not a recoverable event-level historical snapshot.
 
-**First concrete P2 step:** Follow [p2-build.md](p2-build.md): confirm the nine-field schema and source-read estimate, set `US` location and maximum bytes billed of 1,073,741,824 (or a lower documented course limit), and run ingestion with one explicit capture ID. Reuse the retained Raw capture for curation and acceptance. Record actual counts and job references; the October 21 totals are not current-run evidence.
+**P2 execution update, December 1:** the [P2 build and evidence](p2-build.md) records the completed annual Raw capture, Curated build, and independent acceptance for `p2_20261201_01`. The 885 eligible Raw rows reconcile to 809 event facts, 809 rows after dimension joins, and a summed `event_count` of 809; summed `source_row_count` remains 885. These observations come from this retained capture, not fixed October thresholds. The next implementation step is the bounded P3 Serving/publication and rerun/history work described above.
 
 ## 4. Diagnose and revise the plan
 
@@ -144,7 +144,7 @@ The identifiers below define the P1 design in `seis-732-david`, location `US`. P
 | P1 rubric shown in David's screenshots | C1 Project anchor = Advanced; C2 History/shared-meaning plan = Proficient. These are the two displayed criterion ratings, not a numerical overall grade. |
 | Peer diagnosis | No peer feedback was supplied with the December 1 update. Do not invent a diagnosis or attribute instructor comments to a peer. |
 | Feedback not adopted | No supplied instructor recommendation is rejected. The overwrite-only history alternative remains a rejected design choice because it cannot satisfy the requested comparison. |
-| Main uncertainty | P2 SQL has not yet produced observed BigQuery results for this update. County identity has not been independently validated against a geographic reference, and the insurance-business use case remains unvalidated. |
+| Main uncertainty | P2 now has observed BigQuery execution and passing acceptance results recorded in the build note. County identity has not been independently validated against a geographic reference, and the insurance-business use case remains unvalidated. |
 
 ### AI/tool accountability and verification
 
@@ -152,6 +152,6 @@ ChatGPT drafted the plan, model diagram, and focused SQL, checked primary source
 
 David supplied the audience priorities and historical comparison decision and reports reviewing the artifacts. This plan does not claim that he personally ran the SQL. He remains responsible for explaining the event/location distinction, the snapshot grain, and why a report must select one capture.
 
-For the December 1 update, ChatGPT used David's supplied Canvas screenshots to record Chandler's actual feedback and the two displayed rubric ratings. The update does not claim a new instructor evaluation, peer diagnosis, or BigQuery execution. P2 code and verification status are recorded separately in the build note.
+During the December 1 feedback preparation, ChatGPT used David's supplied Canvas screenshots to record Chandler's actual feedback and the two displayed rubric ratings. That feedback-only preparation did not establish a new instructor evaluation, peer diagnosis, or BigQuery execution. The subsequent P2 execution and verification are recorded separately in the build note.
 
-**Current handoff:** P0 approval and the supplied P1 assessment are recorded. The supplied feedback contains no explicit request for a separate P1 resubmission. Continue with the [P2 build and evidence](p2-build.md); commit actual execution results before submitting the P2 repository URL and commit identifier. If peer feedback is later supplied, add it with its actual source and resulting changes.
+**Current handoff:** P0 approval, the supplied P1 assessment, and the December 1 P2 execution evidence are recorded. The supplied feedback contains no explicit request for a separate P1 resubmission. Review the [P2 build and evidence](p2-build.md), then submit the P2 repository URL and final evidence commit identifier. P3 Serving/publication and formal rerun/history demonstrations remain next work. If peer feedback is later supplied, add it with its actual source and resulting changes.
