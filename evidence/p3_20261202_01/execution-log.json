@@ -1,0 +1,133 @@
+{
+  "project": "seis-732-david",
+  "location": "US",
+  "session_mode": "OFF",
+  "maximum_bytes_billed": 1073741824,
+  "metadata_export_job_id": "job_DVXvXK3Xjli85dnbchtP2ebAtUff",
+  "evidence_export_job_id": "job_WeV-BtSdKnqHMdyzmbqDLIY2kAjM",
+  "query_hash_rule": "SHA256(TRIM(query)); compare with SHA256 of the UTF-8 execution file after stripping surrounding whitespace.",
+  "browser_defaults_restored": true,
+  "jobs": [
+    {
+      "stage": "preflight",
+      "file": null,
+      "job_id": "job_Yr_l81tTPGrHne1-Xh9-4pQQxYJH",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "serving",
+      "file": "sql/05_serving.sql",
+      "job_id": "job_1MsPnS6vQ-3-A40Fv7h0_XGQNyZu",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "independent_report_check",
+      "file": "sql/06_serving_check.sql",
+      "job_id": "job_CM3NOCsJaM5X6NZamutPHzMLaBB8",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "prepare_reliability",
+      "file": "sql/07_prepare_reliability.sql",
+      "job_id": "job_3uoZNYUFB8970ytx4yV56iYmmdps",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "initial_combined_replay",
+      "file": "sql/08_run_reliability.sql",
+      "code_commit": "2b42bf6d64356e12279cce88bdacf2967ac9bc1b",
+      "job_id": "job_lwNiJECNRFYP8NNptOiRLV5HgLbo",
+      "status": "ERROR"
+    },
+    {
+      "stage": "baseline_validate",
+      "file": "sql/08_reliability/validate.sql",
+      "job_id": "job_DpEFQfhiEN8iCXXzaatXCbltGEFy",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "baseline_record",
+      "file": "sql/08_reliability/02_baseline_record.sql",
+      "job_id": "job_5hNtwckj1GKBMun9-YwfZvCGI_V-",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "rerun_build",
+      "file": "evidence/p3_20261202_01/executed/03_rerun_build.sql",
+      "job_id": "job_a0dw0LfElX7ZI2MXAM0-8HJVLV3e",
+      "status": "SUCCESS",
+      "current_runnable_file": "sql/08_reliability/03_rerun_build.sql",
+      "post_load_change": "Current runnable file adds one phase-prerequisite ASSERT; the remaining text is identical. Added assertions were independently executed in phase-guards.sql."
+    },
+    {
+      "stage": "rerun_validate",
+      "file": "sql/08_reliability/validate.sql",
+      "job_id": "job_0HcEdH6KgiCJZwgn7AATEMw9F0pq",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "rerun_record",
+      "file": "sql/08_reliability/04_rerun_record.sql",
+      "job_id": "job_AZBZZwxV0H6IIiu2tmiMUcdABC1x",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "changed_build",
+      "file": "evidence/p3_20261202_01/executed/05_change_build.sql",
+      "job_id": "job_HS1tzHEumF6yNpNmnEKINcQpJceT",
+      "status": "SUCCESS",
+      "current_runnable_file": "sql/08_reliability/05_change_build.sql",
+      "post_load_change": "Current runnable file adds one phase-prerequisite ASSERT; the remaining text is identical. Added assertions were independently executed in phase-guards.sql."
+    },
+    {
+      "stage": "changed_validate",
+      "file": "sql/08_reliability/validate.sql",
+      "job_id": "job_q-DMD95xYH0R_FFbPfYSFrY16sIE",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "changed_record",
+      "file": "sql/08_reliability/06_changed_record.sql",
+      "job_id": "job_lkHDt5bh5h2_hYN99As4rUEt2VRy",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "restored_build",
+      "file": "evidence/p3_20261202_01/executed/07_restore_build.sql",
+      "job_id": "job_y-5Lmy_bZlnMbdYM35WXCl5k7wn3",
+      "status": "SUCCESS",
+      "current_runnable_file": "sql/08_reliability/07_restore_build.sql",
+      "post_load_change": "Current runnable file adds one phase-prerequisite ASSERT; the remaining text is identical. Added assertions were independently executed in phase-guards.sql."
+    },
+    {
+      "stage": "restored_validate",
+      "file": "sql/08_reliability/validate.sql",
+      "job_id": "job_xHVc9BwJufIB5quaWptkIfkmMBYL",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "restored_record",
+      "file": "sql/08_reliability/08_restored_record.sql",
+      "job_id": "job_x35VRO0QuRhfh5Agd_crUeiUWqyc",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "publish",
+      "file": "sql/10_publish.sql",
+      "job_id": "job_iI7BM07jX2pcItnRN_NzvwB2Xusb",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "final_evidence_export",
+      "file": "sql/11_evidence.sql",
+      "job_id": "job_WeV-BtSdKnqHMdyzmbqDLIY2kAjM",
+      "status": "SUCCESS"
+    },
+    {
+      "stage": "added_phase_guard_validation",
+      "file": "evidence/p3_20261202_01/phase-guards.sql",
+      "job_id": "job_TxkGND6XY-TycLXXYYtS2fFEfRg3",
+      "status": "SUCCESS"
+    }
+  ]
+}

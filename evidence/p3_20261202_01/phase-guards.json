@@ -1,0 +1,9 @@
+[
+  {
+    "outcome": "PASS",
+    "saved_baselines": "1",
+    "saved_rerun_comparisons": "2",
+    "rerun_differing_row_values": "0",
+    "saved_changed_phases": "1"
+  }
+]
