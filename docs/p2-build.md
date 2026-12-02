@@ -2,9 +2,9 @@
 
 **David Braun · SEIS 732 · December 1–2, 2026 (America/Chicago)**
 
-**P3 status: preparation in progress; BigQuery execution and observed P3 results are pending.** The P3 run order and evidence record below extend this same build note. Predictions are labeled; no P3 PASS or completed restoration is claimed until actual outputs and job references are recorded. See [P3 Serving](#5-p3-serving-output) and [reliability evidence](#7-p3-same-input-rerun-update-and-restoration).
+**P3 execution completed and verified December 2, 2026.** Published capture `p2_20261201_01` reports **809 events** across **3,840 monthly rows / 320 annual ranking rows**. The independent Raw-to-Serving check passed. The full same-input replay matched exactly; one test update changed the selected count **32 → 31**, and restoration returned **32** with zero full-output or Raw-input differences. [Final results](../evidence/p3_20261202_01/run-summary.json), [job metadata](../evidence/p3_20261202_01/job-metadata.json), and the [execution log](../evidence/p3_20261202_01/execution-log.json) preserve the observations. [Section 7](#observed-execution-limit-and-recovery) explains the billing-limit failure and successful recovery. **Part 4 / C2: N/A**, based on P1's Proficient rating.
 
-**P2 execution record — completed and verified December 1, 2026.** Capture `p2_20261201_01` is `curated_ready`: 85,896 annual Raw rows, 885 eligible source rows, and 809 event facts. C1 and C2 both passed with zero violations. P2 is ready for David’s review and submission. The [October P0 evidence](../evidence/p0-feasibility-results.md) remains historical profiling; the results below were observed from this new retained capture.
+**P2 execution record — completed and verified December 1, 2026.** At the P2 close, capture `p2_20261201_01` was `curated_ready`: 85,896 annual Raw rows, 885 eligible source rows, and 809 event facts. C1 and C2 both passed with zero violations. P3 subsequently published that same retained capture. The [October P0 evidence](../evidence/p0-feasibility-results.md) remains historical profiling; the results below were observed from this new retained capture.
 
 **Executed code:** [`7e1613d73b05b165ab26c9d3a66ad4412699d60c`](https://github.com/DavidBraun777/WeatherForge-Warehouse/commit/7e1613d73b05b165ab26c9d3a66ad4412699d60c), the latest fetched PR #3 revision and the previously reviewed revision. No SQL changes or pipeline retries were needed. Compact evidence is retained as [run summaries and A/C/E](../evidence/p2_20261201_01/run-summary.json), [B diagnostics](../evidence/p2_20261201_01/acceptance-B-diagnostics.json), [D rankings](../evidence/p2_20261201_01/acceptance-D-rankings.json), and [job metadata](../evidence/p2_20261201_01/jobs.json). B, D, and job metadata are unmodified BigQuery JSON downloads; the run summary transcribes observed aggregate results. No source records or credentials are included.
 
@@ -90,7 +90,7 @@ Observed script summaries and acceptance result set E reconcile the selected cap
 | --- | --- | --- |
 | Source → Raw | `storms_2024.event_id` → unchanged `storms_2024_capture.event_id` for the selected snapshot. | All nine types matched; 85,896 annual rows persisted. Ingestion’s count assertion passed; C1 found zero Raw/registry metadata mismatches. |
 | Raw → Curated | `NULLIF(TRIM(event_id), '')`; validate assignments, then produce one fact per snapshot/ID with `event_count = 1`. | E: **809 distinct IDs = 809 facts = 809 summed event contributions**; **885 supporting rows**. C2 also found zero event membership, assignment, or source-count differences. |
-| Audience measure | Sum event contributions by county and hazard; add month for the supporting question. | Acceptance supplies an explicit-capture preview. Formal Serving and published rankings remain **planned for P3**. |
+| Audience measure | Sum event contributions by county and hazard; add month for the supporting question. | The December 1 acceptance supplied an explicit-capture preview; [P3 Serving](#5-p3-serving-output) now provides the validated published report. |
 
 ## 3. Run and interpret two acceptance checks
 
@@ -166,9 +166,9 @@ The operator needs authorized source reads, job execution in `seis-732-david`, a
 4. **Run [03_curate.sql](../sql/03_curate.sql).** Save its `build_gates` child result, final summary, and job details. Resolve failed gates without discarding evidence. It refuses existing facts or a completed capture. Retry only when status remains `raw_ready` and no facts exist; document the reason and any versioned code correction.
 5. **Run [04_acceptance.sql](../sql/04_acceptance.sql).** Save and interpret A–E as applicable in sections 2–3. This reads persistent Raw/Curated objects and creates only temporary work tables. Repeating acceptance is not the formal full-pipeline same-input rerun required by P3.
 6. **Run [05_serving.sql](../sql/05_serving.sql), then [06_serving_check.sql](../sql/06_serving_check.sql).** These add the report views and independently check their selected-capture results against retained Raw. Save expected/observed values and differences in section 6. For the existing completed P2 capture, start at step 5; do not ingest or curate it again.
-7. **Publish only after acceptance and Serving checks pass.** Run [10_publish.sql](../sql/10_publish.sql), which applies the publication gate. Record its outcome and the current report's selected capture. A candidate view permits validation before publication; a current view must select only a published complete compatible capture.
-8. **Run the isolated reliability demonstration.** Run [07_prepare_reliability.sql](../sql/07_prepare_reliability.sql), then [08_run_reliability.sql](../sql/08_run_reliability.sql), as described in section 7. Keep the copied input frozen during the two complete replays. Perform the one-row update and restoration only in the test Raw table.
-9. **Review and submit the committed evidence.** Complete the P3 results below from actual query outputs, retain compact evidence and job references, and use the repository URL, final commit link/identifier, and `docs/p2-build.md` in Canvas. Bring that same commit to the December 3 discussion.
+7. **Run the isolated reliability demonstration.** Run [07_prepare_reliability.sql](../sql/07_prepare_reliability.sql), then the [four reliability phases](#frozen-input-and-reproducible-replay) in section 7, each as separate build, validation, and record jobs. Keep the copied input frozen during the two complete replays. Perform the one-row update and restoration only in the test Raw table.
+8. **Publish only after acceptance, Serving, and reliability checks pass.** Run [10_publish.sql](../sql/10_publish.sql), which applies the publication gate. Record its outcome and the current report's selected capture. A candidate view permits validation before publication; a current view must select only a published complete compatible capture.
+9. **Export, review, and submit the committed evidence.** Run [11_evidence.sql](../sql/11_evidence.sql) for final compact results and the [job-metadata query](../evidence/p3_20261202_01/job-metadata.sql) for execution provenance. Retain the outputs and use the repository URL, final evidence commit link/identifier, and `docs/p2-build.md` in Canvas. Bring that same commit to the December 3 discussion.
 
 ### Changes, retention, and next step
 
@@ -178,7 +178,7 @@ A new source extraction receives a new capture ID. A fresh extraction is not the
 
 **Execution exceptions and fixes:** the initially locked Mac caused a local display/control interruption; David unlocked it and the existing Chrome session was used. A preliminary project-wide `region-us.INFORMATION_SCHEMA.TABLES` query was denied during validation for metadata list/get permissions and was **not executed**. Narrowing the existing-state check to `SCHEMATA` succeeded and found neither target dataset. Source-schema access, destination creation, and all pipeline jobs then succeeded. No SQL fix, bypassed assertion, capture overwrite, or pipeline retry was required. The earlier preparation-only connection limitation no longer applies to this run.
 
-**P2 limitations as of December 1:** P2 establishes one successfully retained and reconciled capture. Formal full-pipeline same-input rerun, changed-input/correction/history demonstrations, and Serving publication have not been performed. One year’s reported events and source-represented counties do not establish complete reporting, insured risk, or an independently validated geographic reference. Source last-modified metadata does not identify the timing of an individual NOAA correction.
+**P2 limitations recorded December 1:** P2 established one successfully retained and reconciled capture. At that point, formal full-pipeline rerun, controlled change/restoration, and Serving publication had not been performed; the completed P3 results appear below. The optional history test was not required. One year’s reported events and source-represented counties do not establish complete reporting, insured risk, or an independently validated geographic reference. Source last-modified metadata does not identify the timing of an individual NOAA correction.
 
 **P2 handoff recorded December 1:** build the county/hazard/month Serving output for an explicitly selected validated capture and reconcile it to these facts. Add publication, formal same-input rerun, changed-input/correction/history demonstrations, and completed lineage evidence. Aggregate captures separately; never mix latest rows per event or sum event contributions across captures.
 
@@ -191,7 +191,7 @@ A new source extraction receives a new capture ID. A fresh extraction is not the
 
 ## 5. P3 Serving output
 
-**Audience and question:** an insurance analyst investigating which Minnesota counties had the most distinct reported events for each selected hazard in 2024. The annual ranking answers that question; monthly counts support examination of the timing. Source, scope, event grain, and measure retain the P1/P2 definitions.
+**Audience and question:** an insurance analyst investigating which Minnesota counties had the most distinct reported events for each selected hazard in 2024. Annual rankings answer that question; monthly counts support examination of the timing. The source, scope, event grain, and measure retain the P1/P2 definitions.
 
 [05_serving.sql](../sql/05_serving.sql) defines these objects in `seis-732-david.wf_serving`:
 
@@ -199,72 +199,116 @@ A new source extraction receives a new capture ID. A fresh extraction is not the
 | --- | --- |
 | `v_county_hazard_month` | One snapshot, represented county, selected hazard, and 2024 calendar month. Candidate snapshots must be compatible and `curated_ready` or `published`. |
 | `v_county_hazard_rank` | One snapshot, represented county, and selected hazard for 2024, with annual `reported_events` and `county_rank`. |
-| `v_current_county_hazard_month` | The monthly rows for one latest published compatible complete capture. |
-| `v_current_county_hazard_rank` | The annual rankings for that same selection rule. |
+| `v_current_county_hazard_month` | Monthly rows for one latest published compatible complete capture. |
+| `v_current_county_hazard_rank` | Annual rankings for that same selection rule. |
 
-The monthly view includes all 12 months and four hazards for each county represented by eligible events in the selected capture. `reported_events = 0` means zero recorded eligible events in that group, not proof of complete observation or an independently validated statewide county list. Annual counts sum the 12 monthly counts. `RANK()` gives equal totals equal rank; county code provides stable display ordering without breaking ties.
+The monthly view includes all 12 months and four hazards for each county represented by eligible events in the selected capture. Zero `reported_events` means zero recorded eligible events in that group; it does not establish complete observation or an independently validated statewide county list. Annual counts sum the monthly counts. `RANK()` gives equal totals equal rank; county code supplies stable display ordering without breaking ties.
 
-Current selection orders complete compatible published captures by `captured_at DESC, snapshot_id DESC`. It selects one entire capture, never a separate latest row per event. Counts must not be summed across captures. Report rows contain stable snapshot identity and business values; operational timestamps stay in capture metadata.
+Current selection orders whole compatible published captures by `captured_at DESC, snapshot_id DESC`. It never selects a separate latest row per event. Counts must not be summed across captures. Report rows contain stable snapshot identity and business values; operational timestamps stay in capture metadata.
+
+**Observed publication:** [10_publish.sql](../sql/10_publish.sql) reran acceptance and the Serving check before publishing `p2_20261201_01`. The current report selects that single capture: **80 represented counties × 4 hazards × 12 months = 3,840 monthly rows**, **320 annual county/hazard rows**, and **809 events**. ST. LOUIS leads flash flood with 32 events; LAKE and MOWER retain their tied third rank at 4. The [final export](../evidence/p3_20261202_01/run-summary.json) records the selected capture and leading counties.
 
 ### Trace extended from P2
 
-**Serving `reported_events` uses Curated `fact_event_snapshot.event_count`, summed by county, hazard, and event-begin month within one snapshot.** The county, hazard, and month come through the fact's validated dimension keys. Each distinct eligible normalized Raw `event_id` produces one fact with `event_count = 1`; source-location repetitions contribute only to `source_row_count`. The annual Serving measure sums those monthly event contributions. This extends section 2's existing `event_id → event_count` explanation through the audience's actual report.
+**Serving `reported_events` sums Curated `fact_event_snapshot.event_count` by county, hazard, and event-begin month within one snapshot.** The county, hazard, and month come through the fact's validated dimension keys. Each distinct eligible normalized Raw `event_id` produces one fact with `event_count = 1`; repeated source locations contribute only to `source_row_count`. Annual Serving counts sum those monthly event contributions. This extends section 2's `event_id → event_count` explanation through the audience's report.
 
-## 6. P3 independent report check and interpretation
+## 6. P3 independent report check and execution evidence
 
-[06_serving_check.sql](../sql/06_serving_check.sql) derives expected event membership and county/hazard/month counts directly from the retained Raw capture, independently of the Serving aggregation. It compares expected and observed totals, every monthly group, annual counts and ranks, and duplicate report keys. A statewide total alone could miss a county reassignment, so group comparisons protect the answer to the primary question.
+[06_serving_check.sql](../sql/06_serving_check.sql) calculates expected event membership and county/hazard/month counts directly from retained Raw, independently of Serving. It compares the selected capture's total, every monthly group, annual counts/ranks, and duplicate report keys. Group comparisons detect county redistribution that an unchanged statewide total could miss.
 
-**Selected important number:** statewide `SUM(reported_events)` for the one selected capture. The retained P2 evidence predicts **809**; this is not a permanent threshold. The executable upstream query calculates the expectation from the selected input each time. P2's **885** eligible source rows include **76** extra occurrences across **39** repeated IDs; counting source rows would overstate this event measure.
+**Selected important number:** statewide `SUM(reported_events)` for the one selected capture. The executable upstream query calculates the expectation each time; 809 is an observed result, not a permanent acceptance threshold.
 
-| Check or trace | Expected | Observed P3 result |
+| Check or trace | Expected | Observed |
 | --- | --- | --- |
-| Independent Raw event total versus Serving total | Equal; retained-P2 baseline predicts 809 | **Pending execution** |
-| Monthly group differences | 0 | **Pending execution** |
-| Annual count/rank differences | 0 | **Pending execution** |
-| Duplicate monthly / annual keys | 0 / 0 | **Pending execution** |
-| Monthly report row count | 12 × 4 × represented counties; P2 baseline predicts 3,840 | **Pending execution** |
-| Raw → Curated → Serving trace | Distinct eligible IDs = facts = summed event contributions = Serving events | **Pending execution** |
+| Independent Raw event total versus Serving total | Equal | **809 / 809; PASS** |
+| Monthly group differences | 0 | **0** |
+| Annual count/rank differences | 0 | **0** |
+| Duplicate monthly / annual keys | 0 / 0 | **0 / 0** |
+| Monthly report rows | 12 × 4 × represented counties | **3,840 expected / 3,840 observed** |
+| Raw → Curated → Serving | Distinct eligible IDs = facts = event contributions = Serving events | **885 eligible Raw rows; 809 distinct IDs = 809 facts = 809 contributions = 809 Serving events** |
 
-Result **A** supplies the summary and outcome; **B/C** identify monthly and annual discrepancies; **D** traces eligible Raw occurrences, distinct events, Curated facts/contributions, and Serving contributions. Save the actual numbers and interpret any unexpected difference before publication. A failed comparison is evidence to investigate, not permission to substitute a predicted value.
+The actual [report-check result](../evidence/p3_20261202_01/report-check.json) and [lineage trace](../evidence/p3_20261202_01/lineage-trace.json) preserve those observations. No unexpected report difference was found. The **885-versus-809** comparison exposes a consequential source constraint: counting Raw occurrences instead of events would add **76** contributions from repeated locations. The chosen event grain preserves the intended measure.
 
-**P3 execution record — pending:** record the operator, local run time/timezone, executed commit or SQL hashes, US job IDs, configured maximum bytes billed, actual processed/billed bytes, result artifact paths, and any diagnosed correction here. The December 1 jobs above establish P2 only.
+### Execution record and code identity
+
+Codex executed the work through David's authorized browser session on **December 2, 2026**. Preflight began at **15:20:59 CST**; Serving creation began at **15:23:57**; publication completed at **16:02:47**; final evidence export completed at **16:03:25**. Jobs used **US**, **session mode OFF**, and **Maximum bytes billed = 1,073,741,824**. The browser defaults were restored afterward. The initial browser interruption was resolved before the successful report check.
+
+| Executed stage | Parent job | Observed result |
+| --- | --- | --- |
+| Serving creation | `job_1MsPnS6vQ-3-A40Fv7h0_XGQNyZu` | SUCCESS; four report views created |
+| Independent report check | `job_CM3NOCsJaM5X6NZamutPHzMLaBB8` | PASS; 809 events, 3,840 monthly rows, zero differences |
+| Frozen input and procedures | `job_3uoZNYUFB8970ytx4yV56iYmmdps` | SUCCESS; 85,896 rows preserved for replay |
+| Baseline record | `job_5hNtwckj1GKBMun9-YwfZvCGI_V-` | SUCCESS; validated baseline saved |
+| Same-input rerun record | `job_AZBZZwxV0H6IIiu2tmiMUcdABC1x` | SUCCESS; full monthly and annual equality |
+| Changed-input record | `job_lkHDt5bh5h2_hYN99As4rUEt2VRy` | SUCCESS; predicted 808 events and one monthly cell reduced by 1 |
+| Restored-input record | `job_x35VRO0QuRhfh5Agd_crUeiUWqyc` | SUCCESS; full Serving equality and exact Raw restoration |
+| Publication | `job_iI7BM07jX2pcItnRN_NzvwB2Xusb` | SUCCESS; one current published capture, 809 events |
+| Final evidence export | `job_WeV-BtSdKnqHMdyzmbqDLIY2kAjM` | SUCCESS; compact observations retained |
+
+The build and validation jobs between the record steps also succeeded. The [execution log](../evidence/p3_20261202_01/execution-log.json) maps scripts to jobs; [job metadata](../evidence/p3_20261202_01/job-metadata.json), produced by the saved [metadata query](../evidence/p3_20261202_01/job-metadata.sql), supplies exact UTC times, processed/billed bytes, errors, and query hashes. The [final evidence query](../sql/11_evidence.sql) produced [run-summary.json](../evidence/p3_20261202_01/run-summary.json), including all four phases, full-row comparisons, restored input, and published output.
+
+Each separated validation billed **799,014,912 bytes (762 MiB)**; publication billed **882,900,992 bytes (842 MiB)**. Every successful parent job remained below the unchanged 1 GiB cap.
+
+**SQL identity:** [code-verification.json](../evidence/p3_20261202_01/code-verification.json) confirms that all **18 file-backed job queries** match their recorded execution files after trimming outer whitespace. Original executed versions of the three phase-build scripts are retained in [executed/](../evidence/p3_20261202_01/executed); their final runnable versions add only the prerequisite assertions shown in [added-guards.diff](../evidence/p3_20261202_01/added-guards.diff). The transformations, numeric update, and restoration are unchanged. Those three added assertions independently passed read-only job `job_TxkGND6XY-TycLXXYYtS2fFEfRg3`; its [SQL](../evidence/p3_20261202_01/phase-guards.sql) and [PASS result](../evidence/p3_20261202_01/phase-guards.json) are retained. The failed combined script remains available at [commit 2b42bf6](https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/2b42bf6d64356e12279cce88bdacf2967ac9bc1b/sql/08_run_reliability.sql); it is no longer the run path.
+
+**Separate local verification, December 2:** all **13 generated SQL/manifest files reproduced byte-for-byte**, and all **15 synthetic fixture tests passed**. [local-validation.txt](../evidence/p3_20261202_01/local-validation.txt) retains the commands and results. These local checks cover additional logic cases and generation consistency; the BigQuery results above establish actual execution, costs, replay, change, and restoration.
 
 ## 7. P3 same-input rerun, update, and restoration
 
 ### Frozen input and reproducible replay
 
-P2 intentionally rejects capture-ID reuse and completed-capture replacement. The reliability workflow preserves those guards and uses the disposable `wf_p3_test_raw`, `wf_p3_test_curated`, `wf_p3_test_serving`, and `wf_p3_test_evidence` namespaces. [07_prepare_reliability.sql](../sql/07_prepare_reliability.sql) freezes the nine source fields from retained capture `p2_20261201_01` in `seis-732-david.wf_p3_test_evidence.frozen_storms_2024` and checks both values and repeated-row counts against the original. This is a replay of the retained source observations, not a fresh read of NOAA's changing public table.
+P2 rejects capture-ID reuse and completed-capture replacement. The reliability workflow preserves those guards and uses disposable `wf_p3_test_raw`, `wf_p3_test_curated`, `wf_p3_test_serving`, and `wf_p3_test_evidence` namespaces. [07_prepare_reliability.sql](../sql/07_prepare_reliability.sql) freezes the nine source fields from retained capture `p2_20261201_01` in `seis-732-david.wf_p3_test_evidence.frozen_storms_2024`, checking both values and repeated-row counts against the original. This replays retained source observations; it does not reread NOAA's changing public table.
 
-[08_run_reliability.sql](../sql/08_run_reliability.sql), generated by [scripts/build_p3_reliability.py](../scripts/build_p3_reliability.py), runs the pipeline logic from ingestion through Serving and its checks using test ID `p3_replay_20261202_01`. It saves full monthly and annual baseline rows, clears only the disposable test capture's Raw/facts/registry, and performs the complete run again from the identical frozen input. The report comparison includes the same snapshot ID and all business values. Recreated operational timestamps are not report columns.
+The [generated reliability scripts](../sql/08_reliability), produced by [scripts/build_p3_reliability.py](../scripts/build_p3_reliability.py), reuse the pipeline logic with test ID `p3_replay_20261202_01`. For a fresh run, execute **build → validate → record** for each phase, with each file a separate complete BigQuery job under the same 1 GiB cap:
 
-The script retains all four phases in `phase_summary`, `phase_monthly`, and `phase_annual`, plus full-row comparisons with multiplicity in `equality_checks`. Equal grand totals alone do not prove equal rows and values. It is a first-run script: saved evidence tables refuse replacement. Production Raw and Curated captures are not reset or edited by this experiment.
+| Phase | Build | Validate | Record and compare |
+| --- | --- | --- | --- |
+| Baseline | [01_baseline_build.sql](../sql/08_reliability/01_baseline_build.sql) | [validate.sql](../sql/08_reliability/validate.sql) | [02_baseline_record.sql](../sql/08_reliability/02_baseline_record.sql) |
+| Full same-input rerun | [03_rerun_build.sql](../sql/08_reliability/03_rerun_build.sql) | [validate.sql](../sql/08_reliability/validate.sql) | [04_rerun_record.sql](../sql/08_reliability/04_rerun_record.sql) |
+| One-row change | [05_change_build.sql](../sql/08_reliability/05_change_build.sql) | [validate.sql](../sql/08_reliability/validate.sql) | [06_changed_record.sql](../sql/08_reliability/06_changed_record.sql) |
+| Restore original value | [07_restore_build.sql](../sql/08_reliability/07_restore_build.sql) | [validate.sql](../sql/08_reliability/validate.sql) | [08_restored_record.sql](../sql/08_reliability/08_restored_record.sql) |
 
-### One-row numeric update and predicted trace
+The rerun clears only the disposable test capture's Raw/facts/registry, then repeats ingestion and curation from identical frozen input. Validation runs acceptance, Serving, and the independent report check; recording requires a successful validation tied to the current build. Full rows remain in `phase_monthly` and `phase_annual`; `phase_summary` retains the trace, and `equality_checks` compares values and multiplicity. The same snapshot ID and all report columns are compared; operational timestamps are not report columns. Production Raw and Curated captures are not reset or edited.
 
-The test selects an eligible event with exactly one occurrence in the entire annual input, from a county/hazard/month group containing at least two events. It records the original code and group in `wf_p3_test_evidence.change_target`; the selected county remains represented after the update. `state_fips_code` is a numeric code stored as STRING. An `UPDATE` changes its value in `wf_p3_test_raw.storms_2024_capture`, for snapshot `p3_replay_20261202_01`, from the original numeric state code 27 to `'55'`, simulating departure from Minnesota scope. This is a deliberately controlled test, not an observed NOAA correction. Assert that exactly one row is targeted.
+**Record-step recovery:** baseline evidence refuses replacement, and phase record scripts insert phase/equality rows before some final assertions. If a record job fails after an insert, inspect those saved rows before rerunning; these record steps are not retry-idempotent.
 
-After the update, clear only the disposable capture's downstream facts/readiness and rerun curation, acceptance, Serving, and the report check. **Do not reload the input:** doing so would erase the changed value before tracing it. Restore the original literal value using a second `UPDATE`, then rerun those same downstream steps. If execution stops after the test update, record the error and use [09_restore_test.sql](../sql/09_restore_test.sql) to restore the saved original value and rebuild downstream. That recovery script does not itself record full equality with the baseline; verify and save that comparison before claiming restoration.
+### Observed execution limit and recovery
+
+Initial combined job [`job_lwNiJECNRFYP8NNptOiRLV5HgLbo`](https://console.cloud.google.com/bigquery?project=seis-732-david&ws=!1m5!1m4!1m3!1sseis-732-david!2sjob_lwNiJECNRFYP8NNptOiRLV5HgLbo!3sUS) stopped at `check_report` under the **1 GiB maximum-bytes-billed limit**. It had billed **1,050,673,152 bytes (1,002 MiB)**, leaving **23,068,672 bytes (22 MiB)**; the next statement required **52,428,800 bytes (50 MiB)**. Test ingestion and curation had completed, but **no controlled input update had been reached**. This failure was not counted as passing reliability evidence.
+
+The correction separated build, validation, and recording into bounded jobs. **US location, session mode OFF, and the 1 GiB cap stayed unchanged.** Recovery reused completed ingestion/curation, then successfully ran `validate.sql` and `02_baseline_record.sql` before the full rerun, change, and restoration phases. Consequently, `01_baseline_build.sql` was not separately executed in this run. Every subsequent phase job succeeded. The observed recovery preserved the data rules, retained baseline evidence, and respected the original per-job cap.
+
+### One-row numeric update: prediction and observed trace
+
+The selected annual-singleton event belonged to **ST. LOUIS (27137), flash flood, June 2024**, whose baseline count was **32**. Its original code and group were saved in `wf_p3_test_evidence.change_target`; the [final summary](../evidence/p3_20261202_01/run-summary.json) exports a stable SHA256 identifier for that event. `state_fips_code` is a numeric code stored as STRING. The test `UPDATE` changed exactly one Raw value from `'27'` to `'55'`, simulating departure from Minnesota scope. The county remained represented. This was a controlled test, not an observed NOAA correction.
+
+After the update, only the disposable capture's facts/readiness were cleared, then curation, acceptance, Serving, and the report check were rerun. **The input was not reloaded**, so the changed value reached the downstream layers. A second `UPDATE` restored the exact original literal, followed by the same downstream steps.
 
 | Measure | Predicted baseline → changed → restored | Observed |
 | --- | --- | --- |
-| Chosen Raw numeric state code (original literal retained) | `'27'` → `'55'` → `'27'` | **Pending execution** |
-| Annual test Raw rows | 85,896 → 85,896 → 85,896 | **Pending execution** |
-| Eligible Raw occurrences | 885 → 884 → 885 | **Pending execution** |
-| Chosen event's Curated membership | Present → absent → present | **Pending execution** |
-| Curated event count / Serving event total | 809 → 808 → 809 | **Pending execution** |
-| Chosen county/hazard/month count | Baseline → baseline minus 1 → baseline | **Pending execution** |
-| Selected county's annual hazard count | Baseline → baseline minus 1 → baseline | **Pending execution** |
-| Same-input replay differences, monthly and annual | 0 / 0 | **Pending execution** |
-| Restored-output differences from baseline, monthly and annual | 0 / 0 | **Pending execution** |
+| Chosen Raw numeric state code | `'27'` → `'55'` → `'27'` | **`'27'` → `'55'` → `'27'`** |
+| Annual test Raw rows | 85,896 → 85,896 → 85,896 | **85,896 → 85,896 → 85,896** |
+| Eligible Raw occurrences / summed Curated `source_row_count` | 885 → 884 → 885 | **885 → 884 → 885** |
+| Chosen event's Curated rows / event contribution | 1 → 0 → 1 | **1 → 0 → 1** |
+| Curated event count / Serving total | 809 → 808 → 809 | **809 → 808 → 809** |
+| St. Louis flash flood, June 2024 | 32 → 31 → 32 | **32 → 31 → 32** |
+| St. Louis annual flash-flood count | 32 → 31 → 32 | **32 → 31 → 32; rank remained 1** |
+| Same-input replay differences, monthly / annual | 0 / 0 | **0 / 0; 3,840 monthly and 320 annual rows matched exactly** |
+| Restored-output differences from baseline, monthly / annual | 0 / 0 | **0 / 0; full values and multiplicity matched** |
+| Restored nine-field Raw input differences | 0 | **0; values and repeated-row counts matched frozen input** |
 
-These numerical predictions use the retained P2 baseline; the test must first establish its actual baseline and derive the selected group's expectation. Annual rankings can change for other counties when a count changes, so retain the full annual comparison. Record the selected event's stable test identifier, original literal, Curated trace, actual affected groups, job references, and result artifact links after execution. Restoration is complete only when the original input value and Curated event return, the full Serving comparisons match the baseline, and `restored_input_check` reports zero differences from the frozen nine-field input, including repeated rows.
+The prediction was saved before the update and matched the observed change. The complete same-input rerun retained **885 eligible rows, 809 events, and 32 selected-group events**. Exactly **one monthly cell decreased by 1** during the changed phase. The monthly and annual comparisons each show **two differing row values**: the old row and its replacement, not two changed groups. No ranking changed in this selected case.
+
+**Restoration passed:** the input value and Curated event returned, Serving matched the baseline exactly, and `restored_input_check` found zero differing Raw row values. The [run summary](../evidence/p3_20261202_01/run-summary.json) records baseline at **15:51:22 CST**, same-input rerun at **15:54:24**, changed input at **15:57:53**, and restored input at **16:01:13**. These are result-record times; job start/end times are in the metadata.
+
+Emergency [09_restore_test.sql](../sql/09_restore_test.sql) was **not needed**. For a future interruption after mutation, it restores the saved input value and rebuilds Curated; follow it with [validate.sql](../sql/08_reliability/validate.sql) and [08_restored_record.sql](../sql/08_reliability/08_restored_record.sql), inspecting existing record rows before repeating a record step.
 
 ## 8. P3 history applicability, limits, and submission
 
-**Part 4 / rubric C2: N/A.** The [P1 feedback record](p1-plan.md#change-memo-and-feedback-status) explicitly reports **C2 — History/shared-meaning plan: Proficient**. The P3 assignment requires Part 4 only for students whose current C2 is Developing. The P2 SQL check named `C2` is an independent-reconciliation check, not that rubric rating.
+**Part 4 / rubric C2: N/A.** The [P1 feedback record](p1-plan.md#change-memo-and-feedback-status) explicitly reports **C2 — History/shared-meaning plan: Proficient**. Part 4 applies only when the current C2 rating is Developing. The P2 SQL check also named `C2` is a separate independent-reconciliation check.
 
-The controlled update is designed to test reliability in a disposable copy. It does not establish a real historical NOAA correction or event-time history. Production still follows P1's retained complete-capture plan; current reports select one published capture, while explicit-snapshot reports preserve access to earlier retained counts. County display-label spelling remains Type 1. Do not present skipped Part 4, planned P1 history fixtures, or unexecuted failure cases as demonstrated results.
+The controlled update demonstrated reliability in a disposable copy; it does not establish a real historical NOAA correction or event-time history. Production follows P1's retained complete-capture plan, with one current published capture. County display-label spelling remains Type 1. The optional Part 4 test and P1's separate synthetic county-reassignment history fixture were not performed; no such history demonstration is claimed.
 
-**Submission readiness — pending P3 execution:** complete the observed-result cells and execution record, inspect the report and restored state, retain the SQL and compact evidence, and commit them with this note. Canvas requires the repository URL, the final commit link or short identifier, and build-note path **`docs/p2-build.md`**. Bring the same committed evidence to the **December 3** discussion. The final commit must identify the work actually evaluated; a preparation-only commit does not establish runtime evidence.
+**Submission readiness: P3 execution and evidence are complete for David's review.** Commit the final code and saved results with this note, then submit the repository URL, final evidence commit link or short identifier, and **`docs/p2-build.md`** in Canvas. Bring that same work to the **December 3** discussion. Use the final evidence commit, not the earlier preparation-only commit.
 
-**P3 accountability:** ChatGPT/Codex prepares and checks the implementation and records any actual tool-executed jobs separately. David remains responsible for explaining the source/event distinction, the Serving row definition, the independent check, and why the one-row test changes and restores the report. No manual execution by David is implied.
+**P3 accountability:** ChatGPT/Codex prepared and checked the implementation, executed the recorded BigQuery jobs through David's authorized browser session, diagnosed the billing-limit failure, and inspected restoration and publication. David remains responsible for explaining event/location grain, the Serving row definition, the independent check, and why the one-row test changes and restores the report. No manual execution by David is implied.

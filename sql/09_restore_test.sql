@@ -4,7 +4,7 @@
 -- This is a bounded replay of RETAINED source data, not a new NOAA extraction.
 -- Production Raw and Curated data are never mutated by the test scripts.
 
--- Recovery only if08 stops after the UPDATE. The saved original literal and
+-- Recovery only if the reliability workflow stops after the UPDATE. The saved original literal and
 -- singleton ID are retained before mutation. This is safe if already restored.
 ASSERT (SELECT COUNT(*)=1 FROM `seis-732-david.wf_p3_test_evidence.change_target`)
  AS 'A recorded test target is required; never guess the original value.';
@@ -27,8 +27,5 @@ WHERE snapshot_id = 'p3_replay_20261202_01';
 ASSERT @@row_count = 1 AS 'Exactly one sandbox registry row must be reset.';
 COMMIT TRANSACTION;
 CALL `seis-732-david.wf_p3_test_evidence.curate`();
-CALL `seis-732-david.wf_p3_test_evidence.accept`();
-CALL `seis-732-david.wf_p3_test_evidence.serve`();
-CALL `seis-732-david.wf_p3_test_evidence.check_report`();
 
-SELECT 'Recovery completed; compare full output to saved baseline before claiming PASS.' AS status;
+SELECT 'Input restored and Curated rebuilt. Run08_reliability/validate.sql, then08_reliability/08_restored_record.sql to compare the full output before claiming PASS.' AS status;

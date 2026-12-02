@@ -1,0 +1,162 @@
+{
+  "hash_rule": "SHA256 of UTF-8 SQL after surrounding whitespace is stripped",
+  "checks": [
+    {
+      "stage": "serving",
+      "execution_file": "sql/05_serving.sql",
+      "job_id": "job_1MsPnS6vQ-3-A40Fv7h0_XGQNyZu",
+      "query_sha256": "49d0147f2484da25b31cfffd3e7b07784287bc12c8115781301602fab9bad73b",
+      "execution_file_sha256": "49d0147f2484da25b31cfffd3e7b07784287bc12c8115781301602fab9bad73b",
+      "matches": true
+    },
+    {
+      "stage": "independent_report_check",
+      "execution_file": "sql/06_serving_check.sql",
+      "job_id": "job_CM3NOCsJaM5X6NZamutPHzMLaBB8",
+      "query_sha256": "a6d69a7ca39746c39096ae40eeb977f13b96f545a0f2723673d3c5724034f8e4",
+      "execution_file_sha256": "a6d69a7ca39746c39096ae40eeb977f13b96f545a0f2723673d3c5724034f8e4",
+      "matches": true
+    },
+    {
+      "stage": "prepare_reliability",
+      "execution_file": "sql/07_prepare_reliability.sql",
+      "job_id": "job_3uoZNYUFB8970ytx4yV56iYmmdps",
+      "query_sha256": "4dea90627fe60c67775caae65a52db6279a0935f6718869ac1ac16c07a909813",
+      "execution_file_sha256": "4dea90627fe60c67775caae65a52db6279a0935f6718869ac1ac16c07a909813",
+      "matches": true
+    },
+    {
+      "stage": "initial_combined_replay",
+      "execution_file": "sql/08_run_reliability.sql",
+      "job_id": "job_lwNiJECNRFYP8NNptOiRLV5HgLbo",
+      "query_sha256": "4de9e2a571456de65078396ec6202554a386b2797a9c749faf74b9e11c198a47",
+      "execution_file_sha256": "4de9e2a571456de65078396ec6202554a386b2797a9c749faf74b9e11c198a47",
+      "matches": true,
+      "code_commit": "2b42bf6d64356e12279cce88bdacf2967ac9bc1b"
+    },
+    {
+      "stage": "baseline_validate",
+      "execution_file": "sql/08_reliability/validate.sql",
+      "job_id": "job_DpEFQfhiEN8iCXXzaatXCbltGEFy",
+      "query_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "execution_file_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "matches": true
+    },
+    {
+      "stage": "baseline_record",
+      "execution_file": "sql/08_reliability/02_baseline_record.sql",
+      "job_id": "job_5hNtwckj1GKBMun9-YwfZvCGI_V-",
+      "query_sha256": "e18d620d340d05d635b4f461369c57625e4587fa34b6f3d713d3416a8398c27f",
+      "execution_file_sha256": "e18d620d340d05d635b4f461369c57625e4587fa34b6f3d713d3416a8398c27f",
+      "matches": true
+    },
+    {
+      "stage": "rerun_build",
+      "execution_file": "evidence/p3_20261202_01/executed/03_rerun_build.sql",
+      "job_id": "job_a0dw0LfElX7ZI2MXAM0-8HJVLV3e",
+      "query_sha256": "2c99c4977f084707856ee2006544d65db041330ed3f112a686043c6e20c18a41",
+      "execution_file_sha256": "2c99c4977f084707856ee2006544d65db041330ed3f112a686043c6e20c18a41",
+      "matches": true,
+      "current_runnable_file": "sql/08_reliability/03_rerun_build.sql",
+      "current_runnable_sha256": "fb0547e5b8e7d90828378f40e415e0bcc97541f19df9a8cc268226ae759778d0",
+      "only_difference": "One added phase-prerequisite ASSERT",
+      "guard_validation_job_id": "job_TxkGND6XY-TycLXXYYtS2fFEfRg3"
+    },
+    {
+      "stage": "rerun_validate",
+      "execution_file": "sql/08_reliability/validate.sql",
+      "job_id": "job_0HcEdH6KgiCJZwgn7AATEMw9F0pq",
+      "query_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "execution_file_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "matches": true
+    },
+    {
+      "stage": "rerun_record",
+      "execution_file": "sql/08_reliability/04_rerun_record.sql",
+      "job_id": "job_AZBZZwxV0H6IIiu2tmiMUcdABC1x",
+      "query_sha256": "fea7fae19fde2fd96730b3d6a861826d9dd0cd9887a48b497bb2fa062bfed0d2",
+      "execution_file_sha256": "fea7fae19fde2fd96730b3d6a861826d9dd0cd9887a48b497bb2fa062bfed0d2",
+      "matches": true
+    },
+    {
+      "stage": "changed_build",
+      "execution_file": "evidence/p3_20261202_01/executed/05_change_build.sql",
+      "job_id": "job_HS1tzHEumF6yNpNmnEKINcQpJceT",
+      "query_sha256": "05033011d8bbce34fe01380d9997c4e55f2241ab10bf047b4d850d1eeefd0eb5",
+      "execution_file_sha256": "05033011d8bbce34fe01380d9997c4e55f2241ab10bf047b4d850d1eeefd0eb5",
+      "matches": true,
+      "current_runnable_file": "sql/08_reliability/05_change_build.sql",
+      "current_runnable_sha256": "c9430c9fa318fea47e52a01b6327b3b48ba0d9ba247639d66f27b75169f85317",
+      "only_difference": "One added phase-prerequisite ASSERT",
+      "guard_validation_job_id": "job_TxkGND6XY-TycLXXYYtS2fFEfRg3"
+    },
+    {
+      "stage": "changed_validate",
+      "execution_file": "sql/08_reliability/validate.sql",
+      "job_id": "job_q-DMD95xYH0R_FFbPfYSFrY16sIE",
+      "query_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "execution_file_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "matches": true
+    },
+    {
+      "stage": "changed_record",
+      "execution_file": "sql/08_reliability/06_changed_record.sql",
+      "job_id": "job_lkHDt5bh5h2_hYN99As4rUEt2VRy",
+      "query_sha256": "345efbec2a16cd3ed4efb648014e74aa9a6e71521108495b4f439abb37924748",
+      "execution_file_sha256": "345efbec2a16cd3ed4efb648014e74aa9a6e71521108495b4f439abb37924748",
+      "matches": true
+    },
+    {
+      "stage": "restored_build",
+      "execution_file": "evidence/p3_20261202_01/executed/07_restore_build.sql",
+      "job_id": "job_y-5Lmy_bZlnMbdYM35WXCl5k7wn3",
+      "query_sha256": "8e92e2f22502a65827d35772ab2a2e5aeeb4f696ad7553b21e6d6d9e367ef512",
+      "execution_file_sha256": "8e92e2f22502a65827d35772ab2a2e5aeeb4f696ad7553b21e6d6d9e367ef512",
+      "matches": true,
+      "current_runnable_file": "sql/08_reliability/07_restore_build.sql",
+      "current_runnable_sha256": "55291b9bb98ccbf127da224c12ea26da690a49eda9c52a018d15053e28cc7a60",
+      "only_difference": "One added phase-prerequisite ASSERT",
+      "guard_validation_job_id": "job_TxkGND6XY-TycLXXYYtS2fFEfRg3"
+    },
+    {
+      "stage": "restored_validate",
+      "execution_file": "sql/08_reliability/validate.sql",
+      "job_id": "job_xHVc9BwJufIB5quaWptkIfkmMBYL",
+      "query_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "execution_file_sha256": "7d7f092d91d2a14b1aed7a97cb8208eb98293912c6ef422d9ddbc408e1d66c0e",
+      "matches": true
+    },
+    {
+      "stage": "restored_record",
+      "execution_file": "sql/08_reliability/08_restored_record.sql",
+      "job_id": "job_x35VRO0QuRhfh5Agd_crUeiUWqyc",
+      "query_sha256": "edf5ecdd15d57938f0d3217dc33bfe411da6e34a64894e6b2c7f07a002bce2c0",
+      "execution_file_sha256": "edf5ecdd15d57938f0d3217dc33bfe411da6e34a64894e6b2c7f07a002bce2c0",
+      "matches": true
+    },
+    {
+      "stage": "publish",
+      "execution_file": "sql/10_publish.sql",
+      "job_id": "job_iI7BM07jX2pcItnRN_NzvwB2Xusb",
+      "query_sha256": "348369819fc531161214a121d2658c6b9235e74a42ed26915e20b2ace7688e7d",
+      "execution_file_sha256": "348369819fc531161214a121d2658c6b9235e74a42ed26915e20b2ace7688e7d",
+      "matches": true
+    },
+    {
+      "stage": "final_evidence_export",
+      "execution_file": "sql/11_evidence.sql",
+      "job_id": "job_WeV-BtSdKnqHMdyzmbqDLIY2kAjM",
+      "query_sha256": "78282e2f291708a7abb97663e9c3a46b22055b9297b9c8940bce684203c5f049",
+      "execution_file_sha256": "78282e2f291708a7abb97663e9c3a46b22055b9297b9c8940bce684203c5f049",
+      "matches": true
+    },
+    {
+      "stage": "added_phase_guard_validation",
+      "execution_file": "evidence/p3_20261202_01/phase-guards.sql",
+      "job_id": "job_TxkGND6XY-TycLXXYYtS2fFEfRg3",
+      "query_sha256": "fd365a9fca165ac64914048185dc9a7c549754a6693c10116d59a1871cb403e5",
+      "execution_file_sha256": "fd365a9fca165ac64914048185dc9a7c549754a6693c10116d59a1871cb403e5",
+      "matches": true
+    }
+  ]
+}

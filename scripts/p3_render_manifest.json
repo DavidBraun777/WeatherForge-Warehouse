@@ -34,5 +34,25 @@
       "rendered_body_sha256": "6a5abd4fb5a7e50b9a3877939a176ea611a0bc8ec3c014bb986aba4dbe0645a6",
       "routine": "seis-732-david.wf_p3_test_evidence.check_report"
     }
-  ]
+  ],
+  "execution": {
+    "maximum_bytes_billed_per_parent_job": 1073741824,
+    "instruction": "Run each file as a separate complete job; validate between every build and record.",
+    "validation_file": "sql/08_reliability/validate.sql",
+    "phase_files": [
+      "sql/08_reliability/01_baseline_build.sql",
+      "sql/08_reliability/02_baseline_record.sql",
+      "sql/08_reliability/03_rerun_build.sql",
+      "sql/08_reliability/04_rerun_record.sql",
+      "sql/08_reliability/05_change_build.sql",
+      "sql/08_reliability/06_changed_record.sql",
+      "sql/08_reliability/07_restore_build.sql",
+      "sql/08_reliability/08_restored_record.sql"
+    ],
+    "persisted_validation": "seis-732-david.wf_p3_test_evidence.last_report_summary",
+    "validation_freshness_key": [
+      "snapshot_id",
+      "validated_curated_at"
+    ]
+  }
 }

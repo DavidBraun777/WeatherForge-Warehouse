@@ -1,0 +1,34 @@
+--- evidence/p3_20261202_01/executed/03_rerun_build.sql
++++ sql/08_reliability/03_rerun_build.sql
+@@ -7,6 +7,8 @@
+ -- Run each file as a SEPARATE complete BigQuery job with the same 1 GiB cap.
+ -- Sequence: build -> validate.sql -> record, repeated for all four phases.
+ -- Keep one operator and preserve the frozen input and saved baseline evidence.
++ASSERT (SELECT COUNT(*) = 1 FROM `seis-732-david.wf_p3_test_evidence.phase_summary` WHERE phase = 'baseline')
++  AS 'Save the baseline before resetting the disposable test output.';
+ -- FULL same-input rerun: clear only disposable generated rows for the test ID,
+ -- preserving the frozen source, dimensions, and saved baseline evidence.
+ BEGIN TRANSACTION;
+--- evidence/p3_20261202_01/executed/05_change_build.sql
++++ sql/08_reliability/05_change_build.sql
+@@ -7,6 +7,9 @@
+ -- Run each file as a SEPARATE complete BigQuery job with the same 1 GiB cap.
+ -- Sequence: build -> validate.sql -> record, repeated for all four phases.
+ -- Keep one operator and preserve the frozen input and saved baseline evidence.
++ASSERT (SELECT COUNT(*) = 2 AND COUNTIF(baseline_rows != observed_rows OR differing_row_values != 0) = 0
++  FROM `seis-732-david.wf_p3_test_evidence.equality_checks` WHERE phase = 'same_input_rerun')
++  AS 'Record a passing same-input comparison before changing input.';
+ -- Predict BEFORE changing input: one eligible Raw occurrence and one event leave
+ -- the Minnesota scope; one monthly cell drops1; all annual Raw rows remain.
+ CREATE TABLE `seis-732-david.wf_p3_test_evidence.change_prediction` AS
+--- evidence/p3_20261202_01/executed/07_restore_build.sql
++++ sql/08_reliability/07_restore_build.sql
+@@ -7,6 +7,8 @@
+ -- Run each file as a SEPARATE complete BigQuery job with the same 1 GiB cap.
+ -- Sequence: build -> validate.sql -> record, repeated for all four phases.
+ -- Keep one operator and preserve the frozen input and saved baseline evidence.
++ASSERT (SELECT COUNT(*) = 1 FROM `seis-732-david.wf_p3_test_evidence.phase_summary` WHERE phase = 'changed')
++  AS 'Record the changed result before normal restoration; use09 for failure recovery.';
+ -- Restore the exact original cell with UPDATE. Start AFTER ingestion again.
+ UPDATE `seis-732-david.wf_p3_test_raw.storms_2024_capture` AS r
+ SET state_fips_code = t.original_state_value

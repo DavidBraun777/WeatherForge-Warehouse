@@ -66,6 +66,28 @@ COMMIT TRANSACTION;
 
 def save_phase(phase):
     return f'''
+-- A record job must follow a successful validate.sql for this exact build.
+-- curated_at binds the persisted check to the current curation even when a
+-- later rebuild restores the same totals. Counts also recheck current output.
+ASSERT (SELECT COUNT(*) = 1 FROM `{EV}.last_report_summary`)
+  AS 'Run validate.sql before recording this phase.';
+ASSERT (SELECT q.snapshot_id = '{TEST_ID}'
+  AND s.publication_status = 'curated_ready' AND s.curated_at IS NOT NULL
+  AND q.validated_curated_at = s.curated_at
+  AND q.expected_reported_events = s.curated_event_count
+  AND q.expected_reported_events = q.observed_reported_events
+  AND q.expected_reported_events = (
+    SELECT COALESCE(SUM(event_count), 0) FROM `{CUR}.fact_event_snapshot`
+    WHERE snapshot_id = '{TEST_ID}')
+  AND q.observed_reported_events = (
+    SELECT COALESCE(SUM(reported_events), 0)
+    FROM `{SERV}.v_county_hazard_month` WHERE snapshot_id = '{TEST_ID}')
+  AND q.expected_serving_rows = q.observed_serving_rows
+  AND q.monthly_difference_rows = 0 AND q.duplicate_serving_key_groups = 0
+  AND q.annual_count_or_rank_differences = 0 AND q.duplicate_annual_key_groups = 0
+  FROM `{EV}.last_report_summary` AS q
+  JOIN `{CUR}.dim_snapshot` AS s USING (snapshot_id))
+  AS 'The saved successful check must match current Curated and Serving output.';
 INSERT INTO `{EV}.phase_monthly`
 SELECT '{phase}', m.* FROM `{SERV}.v_county_hazard_month` AS m
 WHERE snapshot_id = '{TEST_ID}';
@@ -104,7 +126,7 @@ SELECT '{phase}' AS phase, CURRENT_TIMESTAMP() AS observed_at,
   q.observed_serving_rows, q.monthly_difference_rows,
   q.duplicate_serving_key_groups, q.annual_count_or_rank_differences,
   q.duplicate_annual_key_groups
-FROM `{EV}.change_target` AS t CROSS JOIN p3_report_summary AS q;
+FROM `{EV}.change_target` AS t CROSS JOIN `{EV}.last_report_summary` AS q;
 '''
 
 
@@ -341,7 +363,7 @@ SELECT * FROM `{EV}.restored_input_check`;
 '''
 
 recovery = header + f'''
--- Recovery only if08 stops after the UPDATE. The saved original literal and
+-- Recovery only if the reliability workflow stops after the UPDATE. The saved original literal and
 -- singleton ID are retained before mutation. This is safe if already restored.
 ASSERT (SELECT COUNT(*)=1 FROM `{EV}.change_target`)
  AS 'A recorded test target is required; never guess the original value.';
@@ -355,8 +377,8 @@ SET state_fips_code=t.original_state_value
 FROM `{EV}.change_target` AS t
 WHERE r.snapshot_id='{TEST_ID}' AND TRIM(r.event_id)=t.event_id;
 ASSERT @@row_count=1 AS 'Exactly one test input row must be restored.';
-{reset_downstream()}{downstream()}
-SELECT 'Recovery completed; compare full output to saved baseline before claiming PASS.' AS status;
+{reset_downstream()}{call('curate')}
+SELECT 'Input restored and Curated rebuilt. Run08_reliability/validate.sql, then08_reliability/08_restored_record.sql to compare the full output before claiming PASS.' AS status;
 '''
 
 # The publication script re-executes the actual independent gates in one job.
@@ -381,9 +403,85 @@ SELECT * FROM `{PROJECT}.wf_serving.v_current_county_hazard_rank`
 WHERE county_rank<=5 ORDER BY hazard,county_rank,county_fips;
 '''
 
-outputs = {'07_prepare_reliability.sql':prepare, '08_run_reliability.sql':run,
-           '09_restore_test.sql':recovery, '10_publish.sql':publish}
+# Execute one file per parent job, retaining the same 1 GiB cap. The original
+# one-job replay exceeded that cumulative cap before its baseline was recorded.
+# Keep the existing phase SQL and assertions, splitting only at named boundaries.
+def split_once(text, marker):
+    assert text.count(marker) == 1, f'Expected one phase boundary: {marker!r}'
+    return text.split(marker, 1)
+
+
+_, baseline_tail = split_once(run,
+    '-- Use one operator. Test input and baseline evidence remain available.\n'
+    + call('ingest') + downstream())
+baseline_record, rerun_tail = split_once(baseline_tail, '-- FULL same-input rerun:')
+rerun_prefix, rerun_record_tail = split_once(rerun_tail, call('ingest') + downstream())
+rerun_record, change_tail = split_once(rerun_record_tail, '-- Predict BEFORE changing input:')
+change_segment, restore_tail = split_once(change_tail,
+    '-- Restore the exact original cell with UPDATE. Start AFTER ingestion again.')
+change_prefix, changed_record = split_once(change_segment, downstream())
+restore_prefix, restored_record = split_once(restore_tail, downstream())
+
+phase_header = header + '''
+-- Run each file as a SEPARATE complete BigQuery job with the same 1 GiB cap.
+-- Sequence: build -> validate.sql -> record, repeated for all four phases.
+-- Keep one operator and preserve the frozen input and saved baseline evidence.
+'''
+validate = phase_header + f'''
+-- Reusable gate between each build and its record. A failed check never
+-- replaces last_report_summary; record jobs also reject an older curated_at.
+{call('accept')}{call('serve')}{call('check_report')}
+CREATE OR REPLACE TABLE `{EV}.last_report_summary` AS
+SELECT q.*, s.curated_at AS validated_curated_at,
+       CURRENT_TIMESTAMP() AS validated_at
+FROM p3_report_summary AS q
+JOIN `{CUR}.dim_snapshot` AS s USING (snapshot_id)
+WHERE q.snapshot_id = '{TEST_ID}';
+SELECT * FROM `{EV}.last_report_summary`;
+'''
+outputs = {
+    '07_prepare_reliability.sql': prepare,
+    '08_reliability/01_baseline_build.sql': phase_header
+        + '-- First use only; an already completed baseline is resumed with validate.sql.\n'
+        + call('ingest') + call('curate'),
+    '08_reliability/02_baseline_record.sql': phase_header
+        + '-- Run validate.sql first. Baseline evidence intentionally refuses replacement.\n'
+        + baseline_record,
+    '08_reliability/03_rerun_build.sql': phase_header
+        + f"ASSERT (SELECT COUNT(*) = 1 FROM `{EV}.phase_summary` WHERE phase = 'baseline')\n"
+        + "  AS 'Save the baseline before resetting the disposable test output.';\n"
+        + '-- FULL same-input rerun:' + rerun_prefix + call('ingest') + call('curate'),
+    '08_reliability/04_rerun_record.sql': phase_header + rerun_record,
+    '08_reliability/05_change_build.sql': phase_header
+        + f"ASSERT (SELECT COUNT(*) = 2 AND COUNTIF(baseline_rows != observed_rows OR differing_row_values != 0) = 0\n"
+        + f"  FROM `{EV}.equality_checks` WHERE phase = 'same_input_rerun')\n"
+        + "  AS 'Record a passing same-input comparison before changing input.';\n"
+        + '-- Predict BEFORE changing input:' + change_prefix + call('curate'),
+    '08_reliability/06_changed_record.sql': phase_header + changed_record,
+    '08_reliability/07_restore_build.sql': phase_header
+        + f"ASSERT (SELECT COUNT(*) = 1 FROM `{EV}.phase_summary` WHERE phase = 'changed')\n"
+        + "  AS 'Record the changed result before normal restoration; use09 for failure recovery.';\n"
+        + '-- Restore the exact original cell with UPDATE. Start AFTER ingestion again.'
+        + restore_prefix + call('curate'),
+    '08_reliability/08_restored_record.sql': phase_header + restored_record,
+    '08_reliability/validate.sql': validate,
+    '09_restore_test.sql': recovery,
+    '10_publish.sql': publish,
+}
+manifest['execution'] = {
+    'maximum_bytes_billed_per_parent_job': 1073741824,
+    'instruction': 'Run each file as a separate complete job; validate between every build and record.',
+    'validation_file': 'sql/08_reliability/validate.sql',
+    'phase_files': [f'sql/{name}' for name in outputs
+                    if name.startswith('08_reliability/') and not name.endswith('/validate.sql')],
+    'persisted_validation': f'{EV}.last_report_summary',
+    'validation_freshness_key': ['snapshot_id', 'validated_curated_at'],
+}
 for name, sql in outputs.items():
-    (ROOT/'sql'/name).write_text(sql)
+    path = ROOT/'sql'/name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(sql.rstrip() + '\n')
+# Remove only the obsolete file produced by this generator.
+(ROOT/'sql'/'08_run_reliability.sql').unlink(missing_ok=True)
 (ROOT/'scripts'/'p3_render_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-print(json.dumps({name:len(sql) for name,sql in outputs.items()},indent=2))
+print(json.dumps({name:len(sql.rstrip()) + 1 for name,sql in outputs.items()},indent=2))

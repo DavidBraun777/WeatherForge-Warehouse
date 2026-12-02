@@ -1,0 +1,31 @@
+P3 final local validation
+Timestamp: 2026-12-02T22:10:29.202215+00:00
+
+Generator: python scripts/build_p3_reliability.py
+Result: PASS; all 13 generated SQL/manifest files reproduce byte-for-byte.
+
+Fixture test command: python -m unittest discover -s tests -v
+Runtime: pinned tests/requirements.txt environment
+
+test_all_three_scripts_parse_without_fallback_commands (test_p2_sql_logic.P2SqlLogicTests.test_all_three_scripts_parse_without_fallback_commands) ... ok
+test_completed_capture_cannot_be_overwritten (test_p2_sql_logic.P2SqlLogicTests.test_completed_capture_cannot_be_overwritten) ... ok
+test_conflicting_county_labels_block_curation (test_p2_sql_logic.P2SqlLogicTests.test_conflicting_county_labels_block_curation) ... ok
+test_conflicting_out_of_scope_occurrence_blocks_curation (test_p2_sql_logic.P2SqlLogicTests.test_conflicting_out_of_scope_occurrence_blocks_curation) ... ok
+test_county_assignment_swap_detected_despite_unchanged_group_totals (test_p2_sql_logic.P2SqlLogicTests.test_county_assignment_swap_detected_despite_unchanged_group_totals) ... ok
+test_duplicate_dimension_fanout_detected (test_p2_sql_logic.P2SqlLogicTests.test_duplicate_dimension_fanout_detected) ... ok
+test_indeterminate_eligibility_blocks_curation (test_p2_sql_logic.P2SqlLogicTests.test_indeterminate_eligibility_blocks_curation) ... ok
+test_missing_dimension_detected (test_p2_sql_logic.P2SqlLogicTests.test_missing_dimension_detected) ... ok
+test_non2024_target_date_is_rejected_not_silently_filtered (test_p2_sql_logic.P2SqlLogicTests.test_non2024_target_date_is_rejected_not_silently_filtered) ... ok
+test_raw_provenance_mismatch_blocks_curation (test_p2_sql_logic.P2SqlLogicTests.test_raw_provenance_mismatch_blocks_curation) ... ok
+test_repeated_locations_count_once_and_known_outsider_is_retained (test_p2_sql_logic.P2SqlLogicTests.test_repeated_locations_count_once_and_known_outsider_is_retained) ... ok
+test_wrong_source_row_trace_detected (test_p2_sql_logic.P2SqlLogicTests.test_wrong_source_row_trace_detected) ... ok
+test_current_report_excludes_later_unpublished_capture (test_p3_serving_sql.P3ServingSqlTests.test_current_report_excludes_later_unpublished_capture) ... ok
+test_repeated_locations_zero_months_rerun_update_and_restore (test_p3_serving_sql.P3ServingSqlTests.test_repeated_locations_zero_months_rerun_update_and_restore) ... ok
+test_report_check_detects_redistribution_with_same_grand_total (test_p3_serving_sql.P3ServingSqlTests.test_report_check_detects_redistribution_with_same_grand_total) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.365s
+
+OK
+
+Final formatting check: generator normalizes trailing blank lines; all 13 outputs reproduced exactly and all 18 executed-query hashes still match.
