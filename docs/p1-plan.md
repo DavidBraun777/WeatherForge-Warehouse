@@ -1,8 +1,8 @@
 # P1 — Grain, Model, History & Pipeline Plan
 
-**David Braun · SEIS 732 · October 28, 2026 (America/Chicago)**
+**David Braun · SEIS 732 · Original plan October 28, 2026; feedback/status updated December 1, 2026 (America/Chicago)**
 
-**Draft for peer diagnosis.** P0 instructor approval and peer feedback remain pending. David selected the primary county-ranking question and requested both corrected totals and comparison with earlier versions. The choices below are a plan; no warehouse layers or historical captures have been built for P1.
+**Instructor feedback received.** Chandler's November 10 Canvas feedback confirms P0 approval; the supplied rubric marks **C1 — Project anchor: Advanced** and **C2 — History/shared-meaning plan: Proficient**. He endorses separating events from locations and preserving complete captures, and recommends demonstrating one capture with reconciled event counts. No peer feedback was supplied for this update. David selected the primary county-ranking question and requested both corrected totals and comparison with earlier versions. This document records the design; the [P2 build note](p2-build.md) records implementation and execution status separately.
 
 **Artifacts:** [model diagram](model.svg) · [grain-check SQL](../sql/01_source_profile.sql) · [executed P0 SQL](../sql/00_feasibility.sql) · [recorded P0 evidence](../evidence/p0-feasibility-results.md).
 
@@ -104,7 +104,7 @@ The latest ranking reverses; the earlier ranking remains available. An overwrite
 
 ## 3. Plan the build and its checks
 
-All identifiers below are **planned**, in the existing `seis-732-david` project and `US` location; none is claimed to exist.
+The identifiers below define the P1 design in `seis-732-david`, location `US`. The P2 Raw and Curated objects were created and verified on December 1, 2026 for capture `p2_20261201_01`; both independent acceptance checks passed with zero violations. See the [P2 build note](p2-build.md) for the executed SQL revision, observed counts, and BigQuery job evidence. Serving remains planned for P3.
 
 | Layer | Planned objects | Responsibility |
 | --- | --- | --- |
@@ -112,13 +112,13 @@ All identifiers below are **planned**, in the existing `seis-732-david` project 
 | Curated | `seis-732-david.wf_curated.dim_snapshot`, `dim_county`, `dim_hazard`, `dim_date`, `fact_event_snapshot` | Normalize and validate identifiers; apply the fixed scope; resolve consistent event-level projections; assign dimension keys; retain complete event snapshots. A failed capture stays unpublished. |
 | Serving | `seis-732-david.wf_serving.v_county_hazard_month` and `v_current_county_hazard_month` | Aggregate by snapshot/county/hazard/month, then expose one latest published snapshot by default. Comparison selects two compatible published snapshots explicitly. |
 
-**Preliminary run order:** Recheck schema and query estimates → register a pending capture → capture Raw in one completed query job → run scope/grain checks against that captured Raw → build dimensions and event facts → reconcile joins and Serving totals → mark the capture published. Compute checks from the captured data rather than independently rereading a changing source. An incomplete or failed run must not replace the current published version.
+**Run-order refinement for P2:** Recheck schema and query estimates → capture the nine source fields once and commit Raw with its registry record → validate that retained capture → build dimensions and event facts → run the two independent acceptance checks and inspect report-shaped totals. The scripts distinguish `raw_ready` from `curated_ready`; publication is reserved for P3 after Serving checks. Compute downstream checks from the captured data rather than independently rereading a changing source. An incomplete or failed run must not replace a published version.
 
 **Field trace:** Source `event_id` → unchanged Raw value → trim/cast to a nonblank Curated source ID → validate county/hazard/date consistency within that ID → one fact with `event_count = 1` → sum by county and selected hazard for one snapshot → displayed reported-event count. Preserve `source_row_count` separately; it is not the audience's event measure.
 
 | Project risk | Planned check and expected result | Where / when |
 | --- | --- | --- |
-| Repeated locations, invalid assignments, or dimension joins distort counts | Zero missing scope fields, missing event IDs/begin dates, non-2024 target begin dates, invalid county-code formats, unresolved reporting-attribute conflicts, duplicate fact keys, or unmatched dimension keys. Each fact joins once per dimension; fact row count equals that capture's eligible distinct-ID count. Resolve exceptions before publishing; do not silently drop them. | Raw scope checks and Curated build/join checks, before publication |
+| Repeated locations, invalid assignments, or dimension joins distort counts | Zero unresolved eligibility, missing eligible event IDs/begin dates, non-2024 target begin dates, invalid eligible county-code formats, unresolved reporting-attribute conflicts, duplicate fact keys, or unmatched dimension keys. Missing fields on a definitely outside-scope row remain Raw diagnostics. Each fact joins once per dimension; fact row count equals that capture's eligible distinct-ID count. Resolve exceptions before publishing; do not silently drop them. | Raw scope checks and Curated build/join checks, before publication |
 | Comparing or combining incompatible versions misstates county activity | A current report uses exactly one published capture; county/hazard/month totals reconcile to that capture's facts. Both comparison captures have the same source, scope, and transformation definitions; full outer comparison retains disappeared groups. | Serving validation, before publication and when a comparison is requested |
 | A correction destroys the earlier interpretation | The synthetic correction yields Alpha +1, Beta −1, statewide 0; earlier counts stay 1/2 and duplicated locations add no extra event. A failed capture is never current. | P3 controlled history test |
 
@@ -126,7 +126,7 @@ All identifiers below are **planned**, in the existing `seis-732-david` project 
 
 **Largest remaining limitation:** One year's reported-event counts do not measure insured exposure, expected claims, or long-term weather risk. Version history begins with captures actually retained by this warehouse. The October 21 aggregate P0 results are evidence, not a recoverable event-level historical snapshot.
 
-**First concrete P2 step:** In BigQuery, confirm the nine-field schema and run the focused checks with `US` location, a dry-run/validator estimate, and maximum bytes billed of 1,073,741,824 (or a lower documented course limit). Resolve any newly observed exceptions, then build the first complete Raw capture and its registry entry. Reuse its data for all downstream checks.
+**P2 execution update, December 1:** the [P2 build and evidence](p2-build.md) records the completed annual Raw capture, Curated build, and independent acceptance for `p2_20261201_01`. The 885 eligible Raw rows reconcile to 809 event facts, 809 rows after dimension joins, and a summed `event_count` of 809; summed `source_row_count` remains 885. These observations come from this retained capture, not fixed October thresholds. The next implementation step is the bounded P3 Serving/publication and rerun/history work described above.
 
 ## 4. Diagnose and revise the plan
 
@@ -136,15 +136,22 @@ All identifiers below are **planned**, in the existing `seis-732-david` project 
 | --- | --- |
 | David's October 28 direction | Make county ranking for a selected hazard the primary question; retain monthly distribution as support. |
 | David's history preference | Preserve complete captures and compare corrected versus earlier totals; add snapshot identity to the fact grain and reporting filters. |
-| Instructor feedback | None received as reported by David; P0 remains pending. No approval conditions are invented. |
-| Peer diagnosis | No feedback received yet. The draft is committed; record the actual feedback and resulting revisions here after diagnosis. |
-| Feedback not adopted | None yet. The overwrite-only history alternative was rejected as a design choice because it cannot satisfy the requested comparison. |
-| Main uncertainty | Additional ID/geography/location diagnostics have not run, and usefulness of the insurance scenario remains subject to instructor review. Record any resulting model change. |
+| Instructor feedback: P0 status | Chandler's November 10 feedback explicitly says P0 approval can be marked complete. Adopted: update current approval status across the repository while retaining dated query evidence. |
+| Instructor feedback: event/location grain | Chandler endorses separating a reported event from its location rows to protect county counts. Retained: location detail stays in Raw; P2 checks the resulting event grain and dimension joins. |
+| Instructor feedback: history | Chandler endorses the county-correction example and complete captures. Retained: capture-specific event assignments; actual Serving/correction/history demonstrations remain P3 work. |
+| Instructor feedback: working path and visibility | Chandler recommends one complete capture and reconciliation through the report and says implementation status is unclear. Adopted: link executable P2 steps, label execution status explicitly, and provide independent Raw-to-Curated reconciliation plus report-shaped aggregate output. Formal Serving publication remains P3. |
+| P2 implementation refinement | Explicit three-way eligibility keeps definitely outside-scope rows as Raw context while unresolved eligibility and defects affecting eligible events block curation. Atomic Raw/registry writes replace the preliminary pending-registration sequence. A nonempty target is required for the first P2 demonstration; publication remains a separate P3 gate. |
+| P1 rubric shown in David's screenshots | C1 Project anchor = Advanced; C2 History/shared-meaning plan = Proficient. These are the two displayed criterion ratings, not a numerical overall grade. |
+| Peer diagnosis | No peer feedback was supplied with the December 1 update. Do not invent a diagnosis or attribute instructor comments to a peer. |
+| Feedback not adopted | No supplied instructor recommendation is rejected. The overwrite-only history alternative remains a rejected design choice because it cannot satisfy the requested comparison. |
+| Main uncertainty | P2 now has observed BigQuery execution and passing acceptance results recorded in the build note. County identity has not been independently validated against a geographic reference, and the insurance-business use case remains unvalidated. |
 
 ### AI/tool accountability and verification
 
 ChatGPT drafted the plan, model diagram, and focused SQL, checked primary source documentation, and reviewed consistency with P0 and the assignment. The numerical evidence is the existing October 21 BigQuery execution by Codex; this P1 preparation does not claim a fresh query, a real correction experiment, or implemented layers. Local checks of document links, diagram rendering, SQL structure, and the synthetic arithmetic support review but do not replace BigQuery execution.
 
-David supplied the audience priorities and historical comparison decision and reports reviewing the artifacts. This draft does not claim that he personally ran the SQL. He remains responsible for explaining the event/location distinction, the snapshot grain, and why a report must select one capture.
+David supplied the audience priorities and historical comparison decision and reports reviewing the artifacts. This plan does not claim that he personally ran the SQL. He remains responsible for explaining the event/location distinction, the snapshot grain, and why a report must select one capture.
 
-**Submission status:** Draft for peer diagnosis. After actual peer feedback, update this memo with changes adopted, changes not adopted and why, and the remaining uncertainty; commit the revision. Ensure P1 files are on the repository branch the instructor will open, then submit the repository link and `docs/p1-plan.md` in Canvas. Instructor approval remains pending until an actual decision is received.
+During the December 1 feedback preparation, ChatGPT used David's supplied Canvas screenshots to record Chandler's actual feedback and the two displayed rubric ratings. That feedback-only preparation did not establish a new instructor evaluation, peer diagnosis, or BigQuery execution. The subsequent P2 execution and verification are recorded separately in the build note.
+
+**Current handoff:** P0 approval, the supplied P1 assessment, and the December 1 P2 execution evidence are recorded. The supplied feedback contains no explicit request for a separate P1 resubmission. Review the [P2 build and evidence](p2-build.md), then submit the P2 repository URL and final evidence commit identifier. P3 Serving/publication and formal rerun/history demonstrations remain next work. If peer feedback is later supplied, add it with its actual source and resulting changes.

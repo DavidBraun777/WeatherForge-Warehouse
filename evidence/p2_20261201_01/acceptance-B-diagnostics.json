@@ -1,0 +1,69 @@
+[{
+  "check_id": "C1",
+  "metric": "dimension_join_row_count_difference",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "duplicate_dimension_business_key_groups",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "duplicate_dimension_key_groups",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "duplicate_fact_key_groups",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "invalid_dimension_attributes",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "invalid_fact_keys_or_measures",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "missing_dimension_matches_or_non2024_facts",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "raw_capture_metadata_mismatches",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "snapshot_registry_attributes_or_counts",
+  "violations": "0"
+}, {
+  "check_id": "C1",
+  "metric": "snapshot_registry_cardinality",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "conflicting_annual_assignments_for_eligible_ids",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "conflicting_county_labels_in_capture",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "county_hazard_month_count_differences",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "empty_eligible_population",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "event_membership_assignment_or_source_count_differences",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "indeterminate_raw_eligibility",
+  "violations": "0"
+}, {
+  "check_id": "C2",
+  "metric": "invalid_eligible_raw_records",
+  "violations": "0"
+}]

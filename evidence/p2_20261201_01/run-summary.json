@@ -1,0 +1,115 @@
+{
+  "evidence_method": "Transcribed aggregate results observed in BigQuery Studio through the authorized local Chrome session. B, D and jobs are separate unmodified JSON downloads; no source records are included.",
+  "executed_code_revision": "7e1613d73b05b165ab26c9d3a66ad4412699d60c",
+  "operator": "Codex via David Braun\u2019s authorized signed-in local Google Chrome session",
+  "run_date": "2026-12-01",
+  "display_timezone": "America/Chicago (UTC-06:00)",
+  "project": "seis-732-david",
+  "location": "US",
+  "sql_dialect": "GoogleSQL",
+  "create_session": false,
+  "maximum_bytes_billed": 1073741824,
+  "preflight": {
+    "existing_p2_datasets": 0,
+    "dataset_details": null,
+    "schema_job_id": "job_FLlr8Vl9jsl38uK43beTzjLwE-X2",
+    "inventory_job_id": "job_7vi5SsPtaAOZzjKfZ5Bsiy9t6NyK",
+    "source_select_estimate_display": "5.26 MB",
+    "source_select_separately_executed": false,
+    "source_types": {
+      "event_id": "STRING",
+      "state_fips_code": "STRING",
+      "event_type": "STRING",
+      "cz_type": "STRING",
+      "cz_fips_code": "STRING",
+      "cz_name": "STRING",
+      "event_begin_time": "DATETIME",
+      "event_end_time": "DATETIME",
+      "location_index": "STRING"
+    }
+  },
+  "capture": {
+    "snapshot_id": "p2_20261201_01",
+    "captured_at": "2026-12-01 22:24:56.172994 UTC",
+    "source_table": "bigquery-public-data.noaa_historic_severe_storms.storms_2024",
+    "scope_version": "mn_2024_county_four_hazards_v1",
+    "transform_version": "wf_event_v1",
+    "initial_publication_status": "raw_ready",
+    "final_publication_status": "curated_ready",
+    "raw_row_count": 85896,
+    "annual_distinct_event_ids": 69801,
+    "curated_event_count": 809,
+    "curated_at": "2026-12-01 22:26:13.755000 UTC"
+  },
+  "curation_build_gates": {
+    "raw_rows": 85896,
+    "outside_scope_rows": 85011,
+    "indeterminate_scope_rows": 0,
+    "eligible_source_rows": 885,
+    "eligible_event_ids": 809,
+    "missing_event_id_rows": 0,
+    "invalid_county_code_rows": 0,
+    "missing_county_name_rows": 0,
+    "invalid_begin_date_rows": 0,
+    "conflicting_event_ids": 0,
+    "conflicting_county_labels": 0
+  },
+  "acceptance_A": [
+    {
+      "snapshot_id": "p2_20261201_01",
+      "check_id": "C1",
+      "acceptance_check": "Curated grain and relationships",
+      "expected_violations": 0,
+      "observed_violations": 0,
+      "outcome": "PASS"
+    },
+    {
+      "snapshot_id": "p2_20261201_01",
+      "check_id": "C2",
+      "acceptance_check": "Independent Raw-to-Curated reconciliation",
+      "expected_violations": 0,
+      "observed_violations": 0,
+      "outcome": "PASS"
+    }
+  ],
+  "acceptance_C": [],
+  "acceptance_E": {
+    "snapshot_id": "p2_20261201_01",
+    "raw_annual_rows": 85896,
+    "excluded_scope_rows": 85011,
+    "indeterminate_rows": 0,
+    "eligible_raw_rows": 885,
+    "eligible_distinct_event_ids": 809,
+    "curated_event_rows": 809,
+    "joined_event_rows": 809,
+    "curated_event_measure": 809,
+    "traced_source_row_count": 885,
+    "repeated_event_id_groups": 39,
+    "additional_source_row_occurrences": 76,
+    "represented_counties": 80,
+    "represented_hazards": 4,
+    "represented_months": 6,
+    "c1_violations": 0,
+    "c2_violations": 0
+  },
+  "source_table_metadata": {
+    "job_id": "job_ipLBu57Z2bvQu-U8SQQpP9d7DqCu",
+    "observed_at": "2026-12-01 22:29:17 UTC",
+    "table_id": "storms_2024",
+    "row_count": 85896,
+    "size_bytes": 17315725,
+    "table_created_at": "2024-04-19 03:13:15.448000 UTC",
+    "table_last_modified_at": "2026-12-01 04:19:18.962000 UTC",
+    "processed_bytes": 0,
+    "billed_bytes": 0,
+    "interpretation": "Public table metadata read after capture, not a NOAA correction timestamp or immutable source version."
+  },
+  "job_metadata_query_id": "job_lVBj3ZhJRbm6QJN_76dkTmDZ9DLa",
+  "local_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "tests_passed": 12,
+    "duckdb": "2.0.1",
+    "sqlglot": "30.36.0",
+    "data": "synthetic"
+  }
+}
