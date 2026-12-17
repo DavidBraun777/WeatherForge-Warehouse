@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@DIGEST@@'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore Minnesota storm reports from 2024. Compare counties, trace the BigQuery counts and replay a controlled change.">
 <title>WeatherForge · Minnesota storm atlas</title>
@@ -11,22 +13,25 @@
 <!-- @@LICENSE@@ -->
 <a class="skip" id="skip" href="#content">Skip to the data</a>
 <header class="site"><div class="shell top">
-  <a class="brand" href="#explore" aria-label="WeatherForge atlas home">
+  <a class="brand" href="#investigation" aria-label="WeatherForge home">
     <svg aria-hidden="true" width="38" height="35" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
       <circle cx="31" cy="8" r="6" fill="#f6b667" stroke="none"/>
       <path d="M3 7l8 9 6-7 9 10 3-3M3 21q7 5 16 2t19-2M5 29q7 4 16 1t15-2"/>
     </svg>WeatherForge
   </a>
   <nav aria-label="Dashboard views">
-    <a href="#explore" data-view="explore"><span data-icon="map"></span>County map</a>
-    <a href="#lineage" data-view="lineage"><span data-icon="layers"></span>Data lineage</a>
-    <a href="#replay" data-view="replay"><span data-icon="replay"></span>Reliability replay</a>
+    <a href="#investigation" data-view="investigation"><span data-icon="lens"></span>Investigation</a>
+    <a href="#explore" data-view="explore"><span data-icon="map"></span><span class="extraNav">County</span><span class="mapLabel">Map</span></a>
+    <a href="#lineage" data-view="lineage"><span data-icon="layers"></span>Lineage</a>
+    <a href="#replay" data-view="replay"><span data-icon="replay"></span>Replay</a>
+    <a href="#systems" data-view="systems"><span data-icon="paths"></span>Systems</a>
   </nav>
   <a href="@@REPO@@" class="repo" target="_blank" rel="noopener">GitHub <span data-icon="external"></span></a>
 </div></header>
 <main class="shell" id="content">
 <noscript>This explorer needs JavaScript. <a href="@@PDF@@">Read the two-page report instead.</a></noscript>
-<section id="explore" class="view">
+@@CASE@@
+<section id="explore" class="view" hidden>
   <div class="heading">
     <div><p class="overline">2024 &nbsp; / &nbsp; @@SOURCE@@</p>
       <h1>Minnesota storm atlas</h1>
@@ -36,7 +41,10 @@
       <div><a href="@@PDF@@" target="_blank" rel="noopener">Two-page report <b>PDF</b></a>
       <button id="annualDownload">Annual rankings <b>CSV</b></button>
       <button id="monthlyDownload" hidden>Monthly counts <b>CSV</b></button>
-      <button id="jsonDownload">All available rows <b>JSON</b></button></div>
+      <button id="jsonDownload">Complete atlas <b>JSON</b></button>
+      <button data-file="county_hazard_month.parquet">Monthly counts <b>Parquet</b></button>
+      <button data-file="county_hazard_rank.parquet">Annual ranks <b>Parquet</b></button>
+      <button data-file="snapshot_manifest.json">Parquet manifest <b>JSON</b></button></div>
     </details>
   </div>
   <div class="toolbar">
@@ -46,7 +54,7 @@
       <button data-hazard="thunderstorm wind"><span data-icon="wind"></span>Thunderstorm wind</button>
       <button data-hazard="tornado"><span data-icon="tornado"></span>Tornado</button>
     </div>
-    <div class="period"><span data-icon="calendar"></span><select aria-label="Reporting period" id="month"><option value="0">All of 2024</option></select></div>
+    <div class="period"><button id="monthPlay" aria-label="Play months"></button><span data-icon="calendar"></span><select aria-label="Reporting period" id="month"><option value="0">All of 2024</option></select></div>
   </div>
   <div class="atlas">
     <div class="mapPane">

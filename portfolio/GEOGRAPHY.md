@@ -6,6 +6,8 @@ The county FIPS code joins these outlines to **2024** counts. The active source 
 
 [geography.py](geography.py) decodes shared arcs, applies a spherical Albers equal-area projection centered on 94° W with standard parallels at 44° and 48° N, and fits all counties uniformly to the SVG viewBox `0 0 500 550`. Each record includes its five-digit `fips`, county `name`, closed SVG `path` and interior marker coordinates `x` and `y`. The markers are label positions with clearance from the edges. They do not identify storm locations.
 
+The **Investigation** view adds a separate layer of [NOAA event starts](EPISODE.md) to an enlarged St. Louis County outline. It projects the reported latitudes and longitudes with the same Albers transformation. The 32 reports occupy 30 distinct points. Use the report selector to reach both events at either shared location. These approximate coordinates cannot establish flood extent, storm tracks or parcel damage.
+
 ## Rebuild or verify
 
 Run these commands from the repository root with npm, tar and Python 3. The dashboard uses the committed geometry offline. Only rebuilding the geometry requires the npm package.

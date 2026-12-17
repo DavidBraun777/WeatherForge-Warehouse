@@ -1,14 +1,15 @@
 """Create one deterministic, offline HTML document without touching the P4 site."""
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
 import re
 
 if __package__:
-    from . import serving
+    from . import serving, episode, geography
 else:
-    import serving
+    import serving, episode, geography
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -83,20 +84,32 @@ def load_data(path):
 
 def render(path=serving.OUTPUT):
     data = load_data(path)
+    data["episode"] = episode.load()
+    data["points"] = [geography.project(r["lon"], r["lat"]) for r in data["episode"]["reports"]]
+    downloads = ("county_hazard_month.parquet", "county_hazard_rank.parquet", "snapshot_manifest.json")
+    data["downloads"] = {name: base64.b64encode((BASE / "data" / name).read_bytes()).decode("ascii")
+                         for name in downloads}
+    assets = REPO + "/blob/portfolio/warehouse-explorer/portfolio/"
+    script = "\n".join(read(BASE / name) for name in ("app.js", "orbit.js", "case.js"))
     notice = read(BASE / "GEOGRAPHY.md").split("```text\n")[1].split("```")[0]
     values = {
         "REPO": REPO + "/tree/portfolio/warehouse-explorer",
         "GEO": REPO + "/blob/portfolio/warehouse-explorer/portfolio/GEOGRAPHY.md",
-        "BASE": P4, "LICENSE": notice, "STYLE": read(BASE / "styles.css"),
+        "BASE": P4, "LICENSE": notice, "STYLE": read(BASE / "styles.css") + read(BASE / "case.css"),
         "PDF": P4 + "/product/report/WeatherForge_Historical_Report.pdf",
-        "APP": read(BASE / "app.js"),
+        "APP": script,
+        "DIGEST": base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii"),
+        "EPISODE": assets + "EPISODE.md",
+        "PROJECT": assets + "PLATFORM.md",
+        "LAKE": "https://github.com/DavidBraun777/WeatherForge/tree/935018f4c8c96c362072b0f8f8cb339cb60b3aaf",
         "SOURCE": "BigQuery · Published snapshot",
         "FOOTNOTE": "BigQuery · Captured Dec 1, 2026 · Exported Dec 17, 2026",
         "EXPORT": REPO + "/blob/portfolio/warehouse-explorer/sql/13_export_serving.sql",
         "CHECK": REPO + "/blob/portfolio/warehouse-explorer/portfolio/SERVING.md",
         "DATA": json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c"),
     }
-    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], read(BASE / "template.html"))
+    template = read(BASE / "template.html").replace("@@CASE@@", read(BASE / "case.html"))
+    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], template)
 
 
 if __name__ == "__main__":

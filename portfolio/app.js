@@ -8,6 +8,8 @@ const hazards = ['flash flood', 'hail', 'thunderstorm wind', 'tornado'];
 const format = n => n.toLocaleString('en-US');
 const title = s => s.charAt(0).toUpperCase() + s.slice(1);
 const icons = {
+  lens:'M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
+  paths:'M3 3h6v6H3zM15 15h6v6h-6zM3 15h6v6H3zM6 9v6M9 6h9v9',
   map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
   layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   replay:'M3 4v6h6M3.5 10a9 9 0 1 1 .8 7M12 7v5l4 2',
@@ -193,10 +195,10 @@ $('ranking').onclick=e=>{
 };
 
 // Download numeric, year-specific public aggregates only.
-function save(filename, text, type) {
+function save(filename, text, type, exact=false) {
   const url=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');
-  a.href=url; a.download=atlas.snapshot_id+'_'+filename; a.click();
+  a.href=url; a.download=exact?filename:atlas.snapshot_id+'_'+filename; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   document.querySelector('.download').open=false;
 }
@@ -310,7 +312,9 @@ $('play').onclick=()=>{
 };
 function navigate() {
   pause();
-  const target=['lineage','replay'].includes(location.hash.slice(1))?location.hash.slice(1):'explore';
+  stopEvents();
+  stopMonths();
+  const target=['explore','lineage','replay','systems'].includes(location.hash.slice(1))?location.hash.slice(1):'investigation';
   document.querySelectorAll('.view').forEach(section=>section.hidden=section.id!==target);
   document.querySelectorAll('[data-view]').forEach(a=>{
     if (a.dataset.view===target) a.setAttribute('aria-current','page');
@@ -324,5 +328,4 @@ $('skip').onclick=e=>{
 };
 document.querySelectorAll('.view h1').forEach(el=>el.tabIndex=-1);
 window.addEventListener('hashchange',navigate);
-renderMap();
-navigate();
+

@@ -1,0 +1,570 @@
+{
+  "episode_id": 193537,
+  "date": "2024-06-18",
+  "timezone": "CST-6",
+  "county_fips": "27137",
+  "county_name": "St. Louis",
+  "hazard": "flash flood",
+  "reports": [
+    {
+      "event_id": 1196188,
+      "start_date": "2024-06-18",
+      "start": "13:32",
+      "end_date": "2024-06-18",
+      "end": "19:00",
+      "lat": 47.49,
+      "lon": -92.89,
+      "location": "Chisholm",
+      "source": "Public",
+      "detail": "Water pooled rapidly on streets, in parking lots and in yards."
+    },
+    {
+      "event_id": 1196193,
+      "start_date": "2024-06-18",
+      "start": "14:00",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.6588,
+      "lon": -92.9336,
+      "location": "4 mi E of Side Lake",
+      "source": "Public",
+      "detail": "Video showed 3 to 6 inches of moving water across County Road 766."
+    },
+    {
+      "event_id": 1196195,
+      "start_date": "2024-06-18",
+      "start": "14:29",
+      "end_date": "2024-06-18",
+      "end": "20:00",
+      "lat": 47.88,
+      "lon": -92.39,
+      "location": "5 mi NW of Tower Municipal Airport",
+      "source": "Public",
+      "detail": "A photo showed at least 6 inches of water over County Road 949."
+    },
+    {
+      "event_id": 1196199,
+      "start_date": "2024-06-18",
+      "start": "15:00",
+      "end_date": "2024-06-18",
+      "end": "21:00",
+      "lat": 47.86,
+      "lon": -92.43,
+      "location": "6 mi WNW of Tower Municipal Airport",
+      "source": "Public",
+      "detail": "A photo showed 3 to 6 inches of water covering County Road 77."
+    },
+    {
+      "event_id": 1196203,
+      "start_date": "2024-06-18",
+      "start": "15:04",
+      "end_date": "2024-06-18",
+      "end": "21:00",
+      "lat": 47.87,
+      "lon": -92.37,
+      "location": "4 mi NW of Tower Municipal Airport",
+      "source": "Public",
+      "detail": "Flooding made Nelson and Big Rock roads impassable."
+    },
+    {
+      "event_id": 1196205,
+      "start_date": "2024-06-18",
+      "start": "15:11",
+      "end_date": "2024-06-18",
+      "end": "20:00",
+      "lat": 47.8995,
+      "lon": -91.8654,
+      "location": "Ely",
+      "source": "Trained Spotter",
+      "detail": "Water rose from drains and closed a junction on Pattison Street."
+    },
+    {
+      "event_id": 1196208,
+      "start_date": "2024-06-18",
+      "start": "15:18",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.86,
+      "lon": -92.69,
+      "location": "Cook",
+      "source": "Amateur Radio",
+      "detail": "Water covered and eroded the junction of Vermilion Drive and County Road 115."
+    },
+    {
+      "event_id": 1196216,
+      "start_date": "2024-06-18",
+      "start": "15:20",
+      "end_date": "2024-06-18",
+      "end": "22:00",
+      "lat": 47.78,
+      "lon": -92.42,
+      "location": "6 mi WSW of Tower Municipal Airport",
+      "source": "Trained Spotter",
+      "detail": "Water crossed Highways 1 and 22. Only one lane remained open at one point."
+    },
+    {
+      "event_id": 1196220,
+      "start_date": "2024-06-18",
+      "start": "15:20",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.8469,
+      "lon": -92.7025,
+      "location": "Cook",
+      "source": "Amateur Radio",
+      "detail": "Water covered streets and yards, reaching 6 to 12 inches on some roads."
+    },
+    {
+      "event_id": 1196221,
+      "start_date": "2024-06-18",
+      "start": "15:20",
+      "end_date": "2024-06-18",
+      "end": "22:00",
+      "lat": 47.9028,
+      "lon": -92.6719,
+      "location": "2 mi ESE of Haley",
+      "source": "Amateur Radio",
+      "detail": "Water washed out Olson Road and flooded a nearby golf course."
+    },
+    {
+      "event_id": 1196245,
+      "start_date": "2024-06-18",
+      "start": "15:50",
+      "end_date": "2024-06-18",
+      "end": "22:00",
+      "lat": 47.8302,
+      "lon": -92.7639,
+      "location": "3 mi WSW of Cook",
+      "source": "Public",
+      "detail": "At least 6 inches of water covered roads in the area."
+    },
+    {
+      "event_id": 1196246,
+      "start_date": "2024-06-18",
+      "start": "16:05",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.42,
+      "lon": -92.94,
+      "location": "Hibbing",
+      "source": "Public",
+      "detail": "Video showed water at least a foot deep across streets."
+    },
+    {
+      "event_id": 1196247,
+      "start_date": "2024-06-18",
+      "start": "16:10",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.5072,
+      "lon": -92.8893,
+      "location": "Chisholm",
+      "source": "Trained Spotter",
+      "detail": "Water covered streets from curb to curb across Chisholm."
+    },
+    {
+      "event_id": 1196248,
+      "start_date": "2024-06-18",
+      "start": "16:16",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.41,
+      "lon": -92.94,
+      "location": "Hibbing",
+      "source": "Public",
+      "detail": "Video showed at least a foot of water on Business Highway 169."
+    },
+    {
+      "event_id": 1196260,
+      "start_date": "2024-06-18",
+      "start": "16:21",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.7335,
+      "lon": -92.6479,
+      "location": "1 mi ENE of Idington",
+      "source": "Department of Highways",
+      "detail": "Flooding closed US Highway 53 at Hannula Road."
+    },
+    {
+      "event_id": 1196296,
+      "start_date": "2024-06-18",
+      "start": "16:25",
+      "end_date": "2024-06-18",
+      "end": "22:00",
+      "lat": 47.8996,
+      "lon": -91.8559,
+      "location": "Ely",
+      "source": "Public",
+      "detail": "Photos showed a foot of water across East Pattison Street."
+    },
+    {
+      "event_id": 1196299,
+      "start_date": "2024-06-18",
+      "start": "16:40",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.72,
+      "lon": -92.78,
+      "location": "5 mi W of Idington",
+      "source": "Public",
+      "detail": "About 6 inches of moving water crossed a gravel road."
+    },
+    {
+      "event_id": 1196302,
+      "start_date": "2024-06-18",
+      "start": "16:42",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.7855,
+      "lon": -92.5681,
+      "location": "2 mi E of Angora",
+      "source": "Department of Highways",
+      "detail": "Water closed Highway 1 between Brown Road and County Road 361."
+    },
+    {
+      "event_id": 1196303,
+      "start_date": "2024-06-18",
+      "start": "16:52",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.7768,
+      "lon": -92.6124,
+      "location": "Angora",
+      "source": "Department of Highways",
+      "detail": "Flooding closed both directions of Highway 1 between Sassas and Brown roads."
+    },
+    {
+      "event_id": 1196306,
+      "start_date": "2024-06-18",
+      "start": "16:56",
+      "end_date": "2024-06-18",
+      "end": "23:00",
+      "lat": 47.6765,
+      "lon": -92.8694,
+      "location": "7 mi S of Sturgeon",
+      "source": "Department of Highways",
+      "detail": "Water closed Highway 73 between Forest Road 272 and Osborn Road."
+    },
+    {
+      "event_id": 1196308,
+      "start_date": "2024-06-18",
+      "start": "17:00",
+      "end_date": "2024-06-19",
+      "end": "01:00",
+      "lat": 47.86,
+      "lon": -92.43,
+      "location": "6 mi WNW of Tower Municipal Airport",
+      "source": "Public",
+      "detail": "Video showed a washout at least 8 feet across on Breezy Point Road."
+    },
+    {
+      "event_id": 1196545,
+      "start_date": "2024-06-18",
+      "start": "17:27",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.4,
+      "lon": -92.93,
+      "location": "1 mi SE of Hibbing",
+      "source": "Public",
+      "detail": "Water closed sections of Highways 37 and 169 near a roundabout."
+    },
+    {
+      "event_id": 1196547,
+      "start_date": "2024-06-18",
+      "start": "17:28",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.5015,
+      "lon": -92.403,
+      "location": "1 mi SSE of McKinley",
+      "source": "Department of Highways",
+      "detail": "Flooding closed Highway 135 between Highway 37 and Heritage Trail."
+    },
+    {
+      "event_id": 1196550,
+      "start_date": "2024-06-18",
+      "start": "18:04",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.52,
+      "lon": -92.58,
+      "location": "Hopper",
+      "source": "Public",
+      "detail": "Water covered driveways and backed up toward homes."
+    },
+    {
+      "event_id": 1196551,
+      "start_date": "2024-06-18",
+      "start": "18:06",
+      "end_date": "2024-06-19",
+      "end": "00:00",
+      "lat": 47.3996,
+      "lon": -92.9267,
+      "location": "1 mi SE of Hibbing",
+      "source": "Public",
+      "detail": "Floodwater reached the tops of rain boots on a driveway."
+    },
+    {
+      "event_id": 1196553,
+      "start_date": "2024-06-18",
+      "start": "18:18",
+      "end_date": "2024-06-19",
+      "end": "01:00",
+      "lat": 47.76,
+      "lon": -92.38,
+      "location": "4 mi WNW of Wahlsten",
+      "source": "Public",
+      "detail": "Water closed Highway 169 between Karjala and Koski roads."
+    },
+    {
+      "event_id": 1196705,
+      "start_date": "2024-06-18",
+      "start": "18:24",
+      "end_date": "2024-06-19",
+      "end": "04:00",
+      "lat": 46.93,
+      "lon": -92.92,
+      "location": "Floodwood",
+      "source": "Public",
+      "detail": "Flooding forced several street closures in Floodwood."
+    },
+    {
+      "event_id": 1196556,
+      "start_date": "2024-06-18",
+      "start": "18:34",
+      "end_date": "2024-06-19",
+      "end": "01:00",
+      "lat": 47.8794,
+      "lon": -92.6915,
+      "location": "2 mi N of Cook",
+      "source": "Public",
+      "detail": "Sections of Highway 1 closed between Highway 65 and US Highway 53."
+    },
+    {
+      "event_id": 1196638,
+      "start_date": "2024-06-18",
+      "start": "19:15",
+      "end_date": "2024-06-19",
+      "end": "02:00",
+      "lat": 46.8,
+      "lon": -92.09,
+      "location": "Duluth",
+      "source": "Public",
+      "detail": "Video showed at least 6 inches of fast-moving water on a street and sidewalk."
+    },
+    {
+      "event_id": 1196564,
+      "start_date": "2024-06-18",
+      "start": "19:30",
+      "end_date": "2024-06-19",
+      "end": "03:00",
+      "lat": 46.79,
+      "lon": -92.09,
+      "location": "Duluth",
+      "source": "Public",
+      "detail": "Video showed flooded I-35 tunnels. Cars were stranded and the tunnels closed."
+    },
+    {
+      "event_id": 1196563,
+      "start_date": "2024-06-18",
+      "start": "20:00",
+      "end_date": "2024-06-19",
+      "end": "02:00",
+      "lat": 46.8,
+      "lon": -92.09,
+      "location": "Duluth",
+      "source": "Broadcast Media",
+      "detail": "Video showed water crossing a road and a yard near East Fourth Street."
+    },
+    {
+      "event_id": 1196703,
+      "start_date": "2024-06-18",
+      "start": "20:02",
+      "end_date": "2024-06-19",
+      "end": "03:00",
+      "lat": 46.85,
+      "lon": -92.11,
+      "location": "1 mi SSE of Homecroft",
+      "source": "Public",
+      "detail": "Floodwater reached Howard Gnesen Road."
+    }
+  ],
+  "flash_counties": [
+    {
+      "county_fips": "27137",
+      "county_name": "St. Louis",
+      "events": 32,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27061",
+      "county_name": "Itasca",
+      "events": 5,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27075",
+      "county_name": "Lake",
+      "events": 4,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27099",
+      "county_name": "Mower",
+      "events": 4,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27045",
+      "county_name": "Fillmore",
+      "events": 3,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27169",
+      "county_name": "Winona",
+      "events": 3,
+      "episodes": 2
+    },
+    {
+      "county_fips": "27031",
+      "county_name": "Cook",
+      "events": 2,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27089",
+      "county_name": "Marshall",
+      "events": 2,
+      "episodes": 2
+    },
+    {
+      "county_fips": "27119",
+      "county_name": "Polk",
+      "events": 2,
+      "episodes": 2
+    },
+    {
+      "county_fips": "27157",
+      "county_name": "Wabasha",
+      "events": 2,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27161",
+      "county_name": "Waseca",
+      "events": 2,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27013",
+      "county_name": "Blue Earth",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27017",
+      "county_name": "Carlton",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27021",
+      "county_name": "Cass",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27043",
+      "county_name": "Faribault",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27047",
+      "county_name": "Freeborn",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27081",
+      "county_name": "Lincoln",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27083",
+      "county_name": "Lyon",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27105",
+      "county_name": "Nobles",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27109",
+      "county_name": "Olmsted",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27123",
+      "county_name": "Ramsey",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27133",
+      "county_name": "Rock",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27143",
+      "county_name": "Sibley",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27147",
+      "county_name": "Steele",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27153",
+      "county_name": "Todd",
+      "events": 1,
+      "episodes": 1
+    },
+    {
+      "county_fips": "27165",
+      "county_name": "Watonwan",
+      "events": 1,
+      "episodes": 1
+    }
+  ],
+  "checks": {
+    "events": 809,
+    "episodes": 85,
+    "monthly": 3840,
+    "annual": 320,
+    "flash_events": 76,
+    "flash_episodes": 16,
+    "episode_events": 52,
+    "episode_flash_events": 44
+  },
+  "provenance": {
+    "lake_revision": "935018f4c8c96c362072b0f8f8cb339cb60b3aaf",
+    "lake_sha256": "701338aff0b8f1a656dbb521768f15c984a9354c472139258469cb0043f7e152",
+    "noaa_generation": "1795131831140383",
+    "noaa_sha256": "2c21f01edfee98160a8c5b0bdc1ac3d09d02263677d9e01604a90ecd5dc814e7",
+    "snapshot_id": "p2_20261201_01",
+    "rows_sha256": "dd087fbea4912c16e398c19f064634cc5ffefb4e9769bed0ceeb11ac52151494"
+  }
+}

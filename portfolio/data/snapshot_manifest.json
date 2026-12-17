@@ -1,0 +1,51 @@
+{
+  "snapshot_id": "p2_20261201_01",
+  "calendar_year": 2024,
+  "source": "serving.json",
+  "sql_sha256": "e15dc188539a179cda2a4e8288c7523794bdc9631e2eb136a9293292960817ea",
+  "rows_sha256": "dd087fbea4912c16e398c19f064634cc5ffefb4e9769bed0ceeb11ac52151494",
+  "compression": "ZSTD",
+  "files": {
+    "county_hazard_month.parquet": {
+      "bytes": 3441,
+      "sha256": "c2a668c958f96783e600f93277aa01fbb6d570f74650f9f197bed72b6237ad4d",
+      "rows": 3840,
+      "key": [
+        "snapshot_id",
+        "calendar_year",
+        "county_fips",
+        "hazard",
+        "month_number"
+      ],
+      "schema": {
+        "snapshot_id": "VARCHAR",
+        "calendar_year": "SMALLINT",
+        "county_fips": "VARCHAR",
+        "county_name": "VARCHAR",
+        "hazard": "VARCHAR",
+        "reported_events": "INTEGER",
+        "month_number": "TINYINT"
+      }
+    },
+    "county_hazard_rank.parquet": {
+      "bytes": 3568,
+      "sha256": "ad84f4907397c1536a87242d9af91cf876634298d5e3952e7f1e6908b73c137e",
+      "rows": 320,
+      "key": [
+        "snapshot_id",
+        "calendar_year",
+        "county_fips",
+        "hazard"
+      ],
+      "schema": {
+        "snapshot_id": "VARCHAR",
+        "calendar_year": "SMALLINT",
+        "county_fips": "VARCHAR",
+        "county_name": "VARCHAR",
+        "hazard": "VARCHAR",
+        "reported_events": "INTEGER",
+        "county_rank": "SMALLINT"
+      }
+    }
+  }
+}

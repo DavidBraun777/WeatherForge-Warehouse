@@ -1,0 +1,84 @@
+:root {--ink:#132f3c; --muted:#506a74; --teal:#066c68; --line:#d5e1df; --amber:#ba461b}
+body {background:#f6f7f3; font:15px/1.5 system-ui,sans-serif; color:var(--ink); font-variant-numeric:tabular-nums}
+body>.container-fluid {padding:0}
+.wrap {width:min(1152px,94%); margin:auto}
+header {background:#102f3a; color:white}
+.mast,.mast strong,.controls,.picker,.metrics {display:flex; align-items:center; gap:20px}
+.mast {height:68px; font-size:14px}
+.mast strong {font-size:22px; letter-spacing:-.04em; gap:9px}
+.mast span {padding-left:20px; border-left:1px solid #ffffff45; color:#def0ee}
+.mast small {margin-left:auto; font-weight:600; color:#ffe0ae}
+.mast small:before {content:'●'; margin-right:7px; color:#ffbc75}
+p,h1,h2,h3 {margin:0}
+h1 {font:normal clamp(36px,4.8vw,58px)/1.08 Georgia,serif; letter-spacing:-.04em; margin:7px 0}
+h1 span {color:var(--teal)}
+h2,h3 {font-size:20px; letter-spacing:-.025em; font-weight:680}
+h3 {display:inline-block; font-size:17px; margin-right:9px}
+.kicker,label.control-label {font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); font-weight:750}
+main.wrap {padding-top:30px}
+.lead,.sub,.note,footer,.method p,.profile small,.overview p:not(.kicker) {color:var(--muted)}
+.cardish {background:#fff; border-radius:14px; border:1px solid var(--line); padding:24px; margin-top:16px; min-width:0}
+.controls {padding:14px 22px 17px; align-items:end; margin-top:22px}
+.controls .shiny-input-container,.picker .shiny-input-container {margin:0; min-width:0; flex:1; width:auto}
+select.form-select {background-color:#f9fbfa; border:1px solid #b8cccc; font-size:15px; font-weight:570; color:var(--ink); min-height:40px}
+label.control-label {margin-bottom:4px}
+a.export,a.export:hover,a.export:focus {background:var(--teal); color:white; padding:8px 16px; font-weight:600; font-size:14px; min-height:40px}
+a.export:hover {background:#085653}
+.overview,.grid {display:grid; gap:16px; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.overview {grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); align-items:center; background:#e7f1ee}
+.overview h2 {font:normal 32px Georgia,serif; letter-spacing:-.04em; margin:6px 0}
+.overview p:not(.kicker) {font-size:14px; max-width:340px}
+.bars {display:flex; align-items:end; gap:4px}
+.bar {flex:1; min-width:0; text-align:center; font-size:12px; color:var(--muted)}
+.bar i {display:block; width:70%; max-width:32px; margin:4px auto; background:var(--teal); min-height:2px; border-radius:3px 3px 0 0}
+.bar.excluded {color:var(--amber); font-weight:730}
+.bar.excluded i {background:repeating-linear-gradient(-45deg,#d45420,#d45420 5px,#ea7840 5px,#ea7840 8px)}
+.sub,.note,.method p,footer {font-size:13px}
+.sub {margin:6px 0 16px}
+table {width:100%; font-size:14px; text-align:right}
+th,td {padding:9px; border-bottom:1px solid var(--line)}
+thead th {font-size:12px; color:var(--muted); font-weight:550}
+th:first-child {text-align:left}
+tbody th {font-weight:600}
+.leader {background:#e4f2ee; color:#035f5b; font-weight:710}
+.picker {margin:14px 0; gap:12px}
+.picker select {font-size:14px}
+.profile {border-top:1px solid var(--line); padding:14px 0}
+.metrics {margin-top:7px; gap:8px}
+.metrics div {flex:1; font-size:13px}
+.metrics span,.metrics small {display:block; color:var(--muted)}
+.metrics strong {display:block; font:normal 32px/1.15 Georgia,serif}
+.metrics div:nth-child(2) strong {color:var(--amber)}
+.metrics div:last-child strong {color:var(--teal)}
+.note {border-top:1px solid var(--line); padding-top:12px}
+.method {padding:15px 22px}
+.method summary {font-weight:660; color:var(--teal)}
+.method p {margin-top:12px}
+pre {margin-top:10px; background:#102f3a; color:#eff7f5; padding:16px; border-radius:8px; overflow:auto}
+footer {padding:18px 0 40px}
+@media(max-width:860px){
+  .overview,.grid {grid-template-columns:minmax(0,1fr)}
+  .overview p:not(.kicker) {max-width:none}
+  .grid {gap:0}
+  .controls {flex-wrap:wrap; gap:12px}
+}
+@media(max-width:600px){
+  .wrap {width:93%}
+  .mast {gap:12px; height:60px; font-size:12px}
+  .mast strong {font-size:18px; gap:4px}
+  .mast span {padding-left:10px}
+  .mast small {display:none}
+  .controls {display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:8px}
+  .cardish {padding:14px}
+  a.export {grid-column:1/-1}
+  .bars {gap:0}
+  .bar {font-size:10px}
+  th,td {padding:8px 4px; font-size:12px}
+  thead th {font-size:10px}
+  .overview h2 {font-size:27px}
+  .picker select,select.form-select {font-size:13px; padding-left:6px}
+  .kicker,label.control-label {font-size:10px; letter-spacing:.07em}
+}
+@media(max-width:410px){.controls,.picker {display:grid; grid-template-columns:minmax(0,1fr)}}
+p.lead {font-size:16px; font-weight:400}
+@media(max-width:465px){h1{font-size:clamp(27px,8vw,36px)}}

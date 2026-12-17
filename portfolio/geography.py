@@ -9,6 +9,16 @@ from pathlib import Path
 SOURCE_SHA256 = "145aaf5d1433352a6a1d8e86b5f149c7c653f9171baf14aaf75ee66575def1b0"
 OUT = Path(__file__).with_name("data") / "counties.json"
 WIDTH, HEIGHT, PAD = 500, 550, 6
+# Fit computed from all 87 original outlines before rounding. The report
+# locations and the map must use this same transform.
+FIT = (5232.00486178179, 0.007742344951372805, 0.9579331708270487)
+
+
+def project(lon, lat):
+    x, y = albers(lon, lat)
+    scale, x0, y0 = FIT
+    return [round(WIDTH / 2 + scale * (x - x0), 4),
+            round(HEIGHT / 2 + scale * (y - y0), 4)]
 
 
 def albers(lon, lat):
@@ -87,6 +97,8 @@ def build(raw):
     scale = min((WIDTH - 2 * PAD) / (max(xs) - min(xs)),
                 (HEIGHT - 2 * PAD) / (max(ys) - min(ys)))
     x0, y0 = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    if not all(math.isclose(a, b, abs_tol=1e-10) for a, b in zip(FIT, (scale, x0, y0))):
+        raise ValueError("County fit changed. Recheck report marker projection.")
     features = []
     for fips, name, pts in counties:
         points = [(round(WIDTH / 2 + scale * (x - x0), 1),

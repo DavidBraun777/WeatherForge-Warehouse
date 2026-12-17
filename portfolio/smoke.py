@@ -4,18 +4,55 @@ import json
 from pathlib import Path
 import os
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE = Path(__file__).resolve().parent
 
 
 def exercise(page):
     errors = []
+    page.emulate_media(reduced_motion="reduce")
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
     page.set_default_timeout(5000)
     page.goto((BASE / "index.html").as_uri())
     el = page.locator
+    expect(el("#motion")).to_have_text("Play motion")
+    el("#motion").click()
+    expect(el("#motion")).to_have_text("Pause motion")
+    el("#motion").click()
+    reports = json.loads((BASE / "data/episode.json").read_text(encoding="utf-8"))["reports"]
+    assert el("#localMap [data-pin]").count() == el("#reportPick option").count() == 32
+    assert sum(map(int, el("#caseBins b").all_text_contents())) == 32
+    for i, report in enumerate(reports):
+        el("#reportPick").select_option(str(i))
+        assert el("#reportBody h3").inner_text() == report["location"]
+        assert str(report["event_id"]) in el("#reportBody").inner_text()
+        assert report["start"] in el("#localMap").get_attribute("aria-label")
+    el("#eventPlay").click()
+    expect(el("#reportPick")).to_have_value("1")
+    el("#eventPlay").click()
+    el("#eventBack").click()
+    expect(el("#reportPick")).to_have_value("0")
+    el("#eventNext").click()
+    el("#caseBins button").last.click()
+    expect(el("#reportPick")).to_have_value("30")
+    el(".reportList summary").click()
+    el("#allEvents button").first.click()
+    expect(el("#reportPick")).to_have_value("0")
+    el(".reportList summary").click()
+    el("#countEpisodes").click()
+    assert "fourth" in el("#metricTitle").inner_text()
+    assert el("#scoreChart b").all_text_contents() == ["Marshall", "Polk", "Winona", "St. Louis"]
+    el("#countEvents").click()
+    assert el("#scoreChart strong").first.inner_text() == "32"
+    el("#countyLink").click()
+    el("#explore").wait_for()
+    el("#monthPlay").click()
+    expect(el("#month")).to_have_value("2")
+    el("#monthPlay").click()
+    el("#month").select_option("0")
     data = json.loads(el("#records").text_content())["atlas"]
     assert data == json.loads((BASE / "data/serving.json").read_text(encoding="utf-8"))
     assert el(".county[data-fips]").count() == 87
@@ -70,12 +107,25 @@ def exercise(page):
             else:
                 assert json.load(f) == data
 
+    for name in ("county_hazard_month.parquet", "county_hazard_rank.parquet", "snapshot_manifest.json"):
+        el(".download summary").click()
+        with page.expect_download() as result:
+            el(f'[data-file="{name}"]').click()
+        download = result.value
+        assert download.suggested_filename == name
+        assert download.path().read_bytes() == (BASE / "data" / name).read_bytes()
+
     for width in (1370, 1024, 820, 390, 320):
         page.set_viewport_size({"width": width, "height": 850})
-        for view in ("explore", "lineage", "replay"):
+        for view in ("investigation", "systems", "explore", "lineage", "replay"):
             el(f'[data-view="{view}"]').click()
             el(f"#{view}").wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if view == "systems":
+                for i in range(4):
+                    el("#situations button").nth(i).click()
+                    target = el("#choice a").get_attribute("href")
+                    assert target.startswith(("#", "https://github.com/DavidBraun777/WeatherForge"))
             if view == "lineage":
                 for i in range(4):
                     el("#stages button").nth(i).click()
@@ -95,7 +145,7 @@ def exercise(page):
     el('#phases button:last-child[aria-pressed="true"]').wait_for(timeout=15000)
     assert el("#play").inner_text().strip() == "Play again"
     assert not errors, errors
-    print("PASS | all hazard-month filters, map, ties, downloads, lineage, replay and five widths")
+    print("PASS | 32 reports, rank units, motion, four tradeoffs, 48 filters, six downloads, replay, five widths")
 
 
 if __name__ == "__main__":

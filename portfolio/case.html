@@ -1,0 +1,92 @@
+<section id="investigation" class="view">
+  <div class="feature">
+    <div>
+      <p class="overline">St. Louis County, Minnesota &nbsp; / &nbsp; June 18, 2024</p>
+      <h1>32 flash flood reports.<br><em>One NOAA episode.</em></h1>
+      <p class="featureLead">How did one day put St. Louis County at the top of the annual ranking? Follow the reports, then change what counts.</p>
+    </div>
+    <div class="orbital">
+      <canvas id="world" aria-hidden="true" width="470" height="220"></canvas>
+      <button id="motion" aria-label="Pause animation">Pause motion</button>
+    </div>
+  </div>
+  <div class="caseHeading">
+    <div><p class="overline">01 &nbsp; / &nbsp; Episode 193537</p><h2>Follow the reports</h2></div>
+    <button id="eventPlay" class="primary">Play sequence</button>
+  </div>
+  <div class="caseGrid">
+    <div id="focusMap">
+      <div class="caseLabel"><span class="label">Report locations</span><b>St. Louis County</b></div>
+      <svg id="localMap" viewBox="0 0 590 350" role="group" aria-label="Approximate event start points. Select a report with the adjacent controls."></svg>
+      <div class="pinNote"><i></i>Selected <i></i>Earlier <i></i>Later</div>
+    </div>
+    <div class="caseCard">
+      <div class="caseControl">
+        <button id="eventBack" aria-label="Previous report">←</button>
+        <select id="reportPick" aria-label="Choose any report"></select>
+        <button id="eventNext" aria-label="Next report">→</button>
+      </div>
+      <article id="reportBody" aria-live="polite" aria-atomic="true"></article>
+      <div class="timeHead"><span class="label">Starts per 30 minutes</span><span id="startCount"></span></div>
+      <div id="caseBins" role="group" aria-label="Choose a half-hour interval"></div>
+      <div class="timeLabels" aria-hidden="true"><span>13:30</span><span>17:00</span><span>20:30</span></div>
+    </div>
+  </div>
+  <div class="caseFoot">
+    <p>Times follow NOAA’s CST−6 field. The sequence advances one report at a time. The 32 reports share 30 distinct start coordinates. Nearby markers overlap. Use the selector to reach each report.</p>
+    <a href="@@EPISODE@@">Sources &amp; method ↗</a>
+  </div>
+  <details class="reportList">
+    <summary>Browse all 32 reports <span data-icon="chevron"></span></summary>
+    <div class="listScroll"><table>
+      <thead><tr><th>Location</th><th>Start</th><th>End</th><th>Source</th><th>Event ID</th></tr></thead>
+      <tbody id="allEvents"></tbody>
+    </table></div>
+  </details>
+  <div class="caseHeading">
+    <div><p class="overline">02 &nbsp; / &nbsp; Minnesota flash floods in 2024</p><h2>What counts as one flood?</h2></div>
+    <div class="seg" role="group" aria-label="Rank counties by"><button id="countEvents" aria-pressed="true">Events</button><button id="countEpisodes" aria-pressed="false">Episodes</button></div>
+  </div>
+  <div class="decision">
+    <div id="scoreChart"></div>
+    <article aria-live="polite">
+      <p class="overline" id="metricSource"></p>
+      <h3 id="metricTitle"></h3>
+      <p id="metricNote"></p>
+      <a class="next" href="#explore" id="countyLink">Compare all counties →</a>
+    </article>
+  </div>
+  <div class="readout">
+    <div><p class="overline">03 &nbsp; / &nbsp; Planning decision</p><h2>Plan for a surge in reports.</h2></div>
+    <div><p>St. Louis makes a strong case for testing how a team handles many reports during one episode. For repeat episodes, start with Marshall, Polk or Winona. Each recorded two.</p>
+    <p>BigQuery supplies the published event counts. The original WeatherForge data provides event detail. A separate NOAA file supplies episode IDs. One episode can span multiple counties and hazards. Neither metric estimates property losses or future risk.</p>
+    <a href="#systems">See how the two pipelines agree →</a></div>
+  </div>
+</section>
+<section id="systems" class="view" hidden>
+  <div class="heading"><div><p class="overline">WeatherForge &nbsp; / &nbsp; Systems engineering</p>
+    <h1>Two paths through the same data</h1><p class="lead">Choose a question to see which system fits and where its answer stops.</p></div></div>
+  <div class="architecture">
+    <section class="lakeSide"><p class="overline">01 &nbsp; / &nbsp; Data lake</p><h2>Explore the history</h2>
+      <p>Python prepares Minnesota event records and daily weather observations as local Parquet files.</p>
+      <ol><li>NOAA storm and station files</li><li>Python filters and weather joins</li><li>55,384 events from 1950–2025</li><li>WeatherForge Shiny dashboard</li></ol>
+      <a href="@@LAKE@@">Original project ↗</a>
+    </section>
+    <section><p class="overline">02 &nbsp; / &nbsp; Data warehouse</p><h2>Reproduce a ranking</h2>
+      <p>BigQuery preserves the 2024 capture, counts one fact per event and publishes only checked results.</p>
+      <ol><li>85,896 Raw location rows</li><li>885 in scope · 809 event facts</li><li>3,840 monthly counts · 320 annual ranks</li><li>Offline atlas and local Shiny workbench</li></ol>
+      <a href="#lineage">Trace the warehouse →</a>
+    </section>
+  </div>
+  <div class="bridge"><strong>3,840 of 3,840</strong><p>Monthly counts agree after applying the same Minnesota, county, year and hazard filters. The lake file and NOAA detail match on 809 event IDs. The BigQuery comparison is at the aggregate level.</p></div>
+  <div class="chooser">
+    <div id="situations" role="group" aria-label="Engineering scenario">
+      <button aria-pressed="true">Explore decades of reports</button>
+      <button aria-pressed="false">Defend a county ranking</button>
+      <button aria-pressed="false">Investigate the 32 reports</button>
+      <button aria-pressed="false">Publish without cloud credentials</button>
+    </div>
+    <article id="choice" aria-live="polite"></article>
+  </div>
+  <div class="caseFoot"><p>Both paths use NOAA records, so agreement tests the transformations. It cannot establish completeness of the underlying reports.</p><a href="@@PROJECT@@">Design decisions ↗</a></div>
+</section>

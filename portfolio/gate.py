@@ -29,12 +29,17 @@ def main():
     python = sys.executable
     run(python, "portfolio/serving.py", "--check")
 
+    run(python, "portfolio/parquet_exports.py", "--check")
+    run(python, "portfolio/episode.py", "--check")
+    run(python, "portfolio/security.py", "--check")
+
     for suite in ("tests", "product", "portfolio"):
         if not any((ROOT / suite).glob("test_*.py")):
             parser.error(f"No test files found in {suite}")
         run(python, "-m", "unittest", "discover", "-s", suite, "-v")
     run(python, "product/build_report.py", "--check")
-    run("node", "--check", "portfolio/app.js")
+    for js in ("app.js", "case.js", "orbit.js"):
+        run("node", "--check", f"portfolio/{js}")
     run(python, "portfolio/build.py", "--check")
 
     if dest is None:
@@ -48,6 +53,7 @@ def main():
     dest.mkdir(exist_ok=False)
     (dest / ".nojekyll").touch(exist_ok=False)
     (dest / "index.html").write_bytes(page)
+    run(python, "portfolio/security.py", "--check", "--stage", str(dest.resolve()))
     print(f"Verified release staged at {dest}. Nothing has been published.")
 
 
