@@ -1,0 +1,59 @@
+name: Portfolio validation
+
+on:
+  push:
+    branches: [portfolio/warehouse-explorer]
+  pull_request:
+    branches: [portfolio/warehouse-explorer, master]
+    paths:
+      - 'portfolio/**'
+      - 'sql/**'
+      - 'evidence/**'
+      - 'tests/**'
+      - 'product/**'
+      - '.github/workflows/portfolio-validation.yml'
+  workflow_dispatch:
+    inputs:
+      package_after_grading:
+        description: 'Grading is complete. Package the full report for review without publishing.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install validation dependencies
+        run: |
+          python -m pip install -r tests/requirements.txt -r product/p4-requirements.txt playwright==1.62.0
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Exercise filters, downloads, lineage and replay in Chromium
+        run: python portfolio/smoke.py
+      - name: Check evidence, SQL, product and explorer
+        if: github.event_name != 'workflow_dispatch' || !inputs.package_after_grading
+        run: python portfolio/gate.py
+      - name: Validate and stage a complete release
+        if: github.event_name == 'workflow_dispatch' && inputs.package_after_grading
+        run: python portfolio/gate.py --stage "${{ runner.temp }}/verified-site"
+      - name: Save the checked files for manual review
+        if: github.event_name == 'workflow_dispatch' && inputs.package_after_grading
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: weatherforge-review-${{ github.sha }}
+          path: ${{ runner.temp }}/verified-site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
