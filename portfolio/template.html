@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Minnesota storm reports from 2024. Compare counties, trace the BigQuery counts and replay a controlled change.">
+<title>WeatherForge · Minnesota storm atlas</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<!-- @@LICENSE@@ -->
+<a class="skip" id="skip" href="#content">Skip to the data</a>
+<header class="site"><div class="shell top">
+  <a class="brand" href="#explore" aria-label="WeatherForge atlas home">
+    <svg aria-hidden="true" width="38" height="35" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+      <circle cx="31" cy="8" r="6" fill="#f6b667" stroke="none"/>
+      <path d="M3 7l8 9 6-7 9 10 3-3M3 21q7 5 16 2t19-2M5 29q7 4 16 1t15-2"/>
+    </svg>WeatherForge
+  </a>
+  <nav aria-label="Dashboard views">
+    <a href="#explore" data-view="explore"><span data-icon="map"></span>County map</a>
+    <a href="#lineage" data-view="lineage"><span data-icon="layers"></span>Data lineage</a>
+    <a href="#replay" data-view="replay"><span data-icon="replay"></span>Reliability replay</a>
+  </nav>
+  <a href="@@REPO@@" class="repo" target="_blank" rel="noopener">GitHub <span data-icon="external"></span></a>
+</div></header>
+<main class="shell" id="content">
+<noscript>This explorer needs JavaScript. <a href="@@PDF@@">Read the two-page report instead.</a></noscript>
+<section id="explore" class="view">
+  <div class="heading">
+    <div><p class="overline">2024 &nbsp; / &nbsp; @@SOURCE@@</p>
+      <h1>Minnesota storm atlas</h1>
+      <p class="lead">Compare reported events to choose a county for a preparedness exercise.</p></div>
+    <details class="download">
+      <summary><span data-icon="download"></span> Download <span data-icon="chevron"></span></summary>
+      <div><a href="@@PDF@@" target="_blank" rel="noopener">Two-page report <b>PDF</b></a>
+      <button id="annualDownload">Annual rankings <b>CSV</b></button>
+      <button id="monthlyDownload" hidden>Monthly counts <b>CSV</b></button>
+      <button id="jsonDownload">All available rows <b>JSON</b></button></div>
+    </details>
+  </div>
+  <div class="toolbar">
+    <div class="hazards" role="group" aria-label="Hazard">
+      <button data-hazard="flash flood"><span data-icon="flood"></span>Flash flood</button>
+      <button data-hazard="hail"><span data-icon="hail"></span>Hail</button>
+      <button data-hazard="thunderstorm wind"><span data-icon="wind"></span>Thunderstorm wind</button>
+      <button data-hazard="tornado"><span data-icon="tornado"></span>Tornado</button>
+    </div>
+    <div class="period"><span data-icon="calendar"></span><select aria-label="Reporting period" id="month"><option value="0">All of 2024</option></select></div>
+  </div>
+  <div class="atlas">
+    <div class="mapPane">
+      <div class="mapHeading"><span class="label">Reported events</span><strong id="mapTitle"></strong><span id="mapSelected"></span></div>
+      <div class="compass" aria-hidden="true">N<svg viewBox="0 0 22 26"><path d="M11 1L1 25L11 20L21 25Z" fill="currentColor"/><path d="M11 4V19L18.5 22.5Z" fill="white"/></svg></div>
+      <div class="mapFrame">
+       <svg id="map" viewBox="0 0 500 550" aria-label="Interactive Minnesota county map. Use the county selector for keyboard access." role="group"></svg>
+       <div class="tip" role="tooltip" hidden id="tip"></div>
+      </div>
+      <div class="mapTools">
+       <button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="fit" aria-label="Reset map view"><span data-icon="fit"></span></button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="inspector">
+      <div class="countyControls">
+        <label class="label" for="primary">Selected county</label>
+        <button class="textAction" id="compare" aria-expanded="false"></button>
+      </div>
+      <div id="selection">
+        <select id="primary" aria-label="Selected county"></select>
+        <select id="secondary" aria-label="Comparison county" hidden></select>
+      </div>
+      <div id="countyMetrics" aria-live="polite"></div>
+      <div id="trend"></div>
+      <div class="rankHead"><h2 id="tableTitle">County rankings</h2><span id="rowCount"></span></div>
+      <div id="ranking" class="ranking"></div>
+      <div class="tableControls">
+        <label id="tieLabel"><input type="checkbox" id="ties"> Show ties a five-row limit hides</label>
+        <button id="expand" class="textAction" hidden>View all</button>
+      </div>
+    </div>
+  </div>
+  <div class="coverage"><span data-icon="info"></span><p id="coverageText"></p><a href="#lineage">Trace the counts →</a></div>
+  <div class="summaryStrip" id="summaryStrip"></div>
+</section>
+<section id="lineage" class="view" hidden>
+  <div class="heading"><div><p class="overline">BigQuery &nbsp; / &nbsp; Published capture</p><h1>Where the counts come from</h1>
+    <p class="lead">Follow one year of NOAA reports through the warehouse. Choose a stage to inspect the evidence.</p></div></div>
+  <div class="steps" id="stages" role="group" aria-label="Warehouse stage"></div>
+  <article id="stageDetail" class="detail" aria-live="polite"></article>
+  <div class="checks">
+    <div><p class="overline">Independent reconciliation</p><h2>Did the warehouse preserve the events?</h2></div>
+    <div id="checkRows"></div>
+  </div>
+  <a class="next" href="#replay">See what changes when one report leaves Minnesota →</a>
+</section>
+<section id="replay" class="view" hidden>
+  <div class="heading"><div><p class="overline">Recorded BigQuery test &nbsp; / &nbsp; December 2, 2026</p>
+  <h1>One event leaves Minnesota</h1>
+  <p class="lead">Play back a change to a test copy of the source. The published data stayed intact.</p></div>
+  <button class="primary" id="play"></button></div>
+  <div class="steps" id="phases" role="group" aria-label="Replay phase"></div>
+  <div class="replayGrid">
+    <div class="mapPane smallMap"><p class="label">June 2024 &nbsp; / &nbsp; Flash flood</p><svg id="testMap" role="img" aria-label="St. Louis County in Minnesota" viewBox="0 0 500 550"></svg></div>
+    <div class="replayBody" id="replayBody" aria-live="polite"></div>
+  </div>
+  <div class="explain"><h2>Why keep the event count beside the rank?</h2>
+    <p>St. Louis County kept first place even as June’s count fell by one. Rank alone would have hidden the change. The test changed a single state code in a frozen copy. It does not demonstrate a real NOAA correction.</p>
+    <div class="evidence"><a href="@@BASE@@/evidence/p3_20261202_01/run-summary.json">Recorded phases ↗</a><a href="@@BASE@@/docs/p2-build.md#one-row-numeric-update-prediction-and-observed-trace">Test design ↗</a></div>
+  </div>
+</section>
+</main>
+<footer class="shell"><div><b>WeatherForge Warehouse</b> &nbsp; / &nbsp; David Braun</div><div>@@FOOTNOTE@@</div>
+<div><a href="@@BASE@@/product/README.md">Method &amp; limits</a> · <a href="@@GEO@@">U.S. Census Bureau (2017) via us-atlas</a></div></footer>
+<script id="records" type="application/json">@@DATA@@</script>
+<script>@@APP@@</script>
+</body>
+</html>

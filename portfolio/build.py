@@ -1,0 +1,114 @@
+"""Create one deterministic, offline HTML document without touching the P4 site."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+
+if __package__:
+    from . import serving
+else:
+    import serving
+
+BASE = Path(__file__).resolve().parent
+ROOT = BASE.parent
+REPO = "https://github.com/DavidBraun777/WeatherForge-Warehouse"
+P4 = REPO + "/blob/a02c5c56c8fc7031b5d2d9d529c6bf149235de57"
+PREVIEW_SHA = "b537df65109e34b5569e0f68cc221f2bea04eb55460f7933e98ab091dafb5849"
+MAP_SHA = "dda8860aab600c103d357f95fc4d37ec7ed60d37a045d1b147808362e43695c0"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def pinned(path, digest):
+    text = read(path)
+    if hashlib.sha256(text.encode()).hexdigest() != digest:
+        raise ValueError(f"Unexpected content in {path.name}")
+    return json.loads(text)
+
+
+def read_atlas(path):
+    # A corrupt warehouse export must fail. Only its absence permits a preview.
+    if path.exists() or path.is_symlink():
+        return serving.validate(json.loads(read(path)))
+    data = pinned(BASE / "data/noaa.json", PREVIEW_SHA)
+    if data["snapshot_id"] != "noaa_20261119":
+        raise ValueError("Wrong reference source")
+    serving.validate_rows(data["rows"])
+    return data
+
+
+def load_data(path):
+    evidence = ROOT / "evidence"
+    d = evidence / "p3_20261202_01"
+    p2 = json.loads(read(evidence / "p2_20261201_01/run-summary.json"))
+    summary = json.loads(read(d / "run-summary.json"))
+    check, = json.loads(read(d / "report-check.json"))
+    failures = ("monthly_difference_rows", "duplicate_serving_key_groups",
+                "annual_count_or_rank_differences", "duplicate_annual_key_groups")
+    if (check["outcome"] != "PASS" or check["snapshot_id"] != serving.SNAPSHOT
+            or check["expected_reported_events"] != check["observed_reported_events"]
+            or check["observed_reported_events"] != "809" or any(int(check[k]) for k in failures)):
+        raise ValueError("Cannot display a successful reconciliation")
+    # Supplement the P4 report checks with the comparisons used in playback.
+    cells, = summary["changed_monthly_cells"]
+    if (cells["county_fips"], cells["month_number"], cells["hazard"],
+            cells["before_events"], cells["after_events"]) != ("27137", 6, "flash flood", 32, 31):
+        raise ValueError("Replay no longer describes one St. Louis change")
+    expected = {(p, g, n, n, 2 if p == "changed" else 0)
+                for p in ("changed", "same_input_rerun", "restored")
+                for g, n in (("monthly", 3840), ("annual", 320))}
+    comparisons = summary["full_row_comparisons"]
+    observed = {(r["phase"], r["serving_output"], r["baseline_rows"], r["observed_rows"],
+                 r["differing_row_values"]) for r in comparisons}
+    if expected != observed or len(comparisons) != 6:
+        raise ValueError("Incomplete replay comparison")
+    phases = summary["phases"]
+    if [p["phase"] for p in phases] != ["baseline", "same_input_rerun", "changed", "restored"]:
+        raise ValueError("Missing or out-of-order replay phase")
+    for phase in phases:
+        changed = int(phase["phase"] == "changed")
+        fields = ("raw_state_value", "annual_raw_rows", "eligible_raw_rows", "selected_month_events",
+                  "selected_annual_events", "selected_annual_rank", "observed_reported_events",
+                  "expected_reported_events")
+        expected = ("55" if changed else "27", 85896, 885 - changed, 32 - changed,
+                    32 - changed, 1, 809 - changed, 809 - changed)
+        if tuple(phase[k] for k in fields) != expected or any(phase[k] != 0 for k in failures):
+            raise ValueError("Replay failed independent checks")
+    return dict(atlas=read_atlas(path), counties=pinned(serving.COUNTIES, MAP_SHA),
+                facts=p2["acceptance_E"], report=summary["current_report"][0],
+                phases=summary["phases"], check=check, base=P4)
+
+
+def render(path=serving.OUTPUT):
+    data = load_data(path)
+    full = data["atlas"]["snapshot_id"] == serving.SNAPSHOT
+    notice = read(BASE / "GEOGRAPHY.md").split("```text\n")[1].split("```")[0]
+    values = {
+        "REPO": REPO + "/tree/portfolio/warehouse-explorer",
+        "GEO": REPO + "/blob/portfolio/warehouse-explorer/portfolio/GEOGRAPHY.md",
+        "BASE": P4, "LICENSE": notice, "STYLE": read(BASE / "styles.css"),
+        "PDF": P4 + "/product/report/WeatherForge_Historical_Report.pdf",
+        "APP": read(BASE / "app.js"),
+        "SOURCE": "BigQuery · Published snapshot" if full else "NOAA reference · Independent preview",
+        "FOOTNOTE": "BigQuery · Dec 1 capture, verified Dec 2, 2026" if full else
+                    "NOAA map · Nov 19, 2026 / BigQuery evidence · Dec 2, 2026",
+        "DATA": json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c"),
+    }
+    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], read(BASE / "template.html"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare the existing HTML without writing")
+    args = parser.parse_args()
+    html = render()
+    dest = BASE / "index.html"
+    if args.check:
+        if read(dest) != html:
+            parser.error("Stale explorer. Run python portfolio/build.py and recheck.")
+    else:
+        dest.write_text(html, encoding="utf-8", newline="\n")
+    print("Verified explorer |", "BigQuery export" if serving.OUTPUT.exists() else "independent NOAA preview")
