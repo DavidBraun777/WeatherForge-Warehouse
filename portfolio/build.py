@@ -14,7 +14,7 @@ BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
 REPO = "https://github.com/DavidBraun777/WeatherForge-Warehouse"
 P4 = REPO + "/blob/a02c5c56c8fc7031b5d2d9d529c6bf149235de57"
-PREVIEW_SHA = "b537df65109e34b5569e0f68cc221f2bea04eb55460f7933e98ab091dafb5849"
+REFERENCE_SHA = "b537df65109e34b5569e0f68cc221f2bea04eb55460f7933e98ab091dafb5849"
 MAP_SHA = "dda8860aab600c103d357f95fc4d37ec7ed60d37a045d1b147808362e43695c0"
 
 
@@ -30,13 +30,12 @@ def pinned(path, digest):
 
 
 def read_atlas(path):
-    # A corrupt warehouse export must fail. Only its absence permits a preview.
-    if path.exists() or path.is_symlink():
-        return serving.validate(json.loads(read(path)))
-    data = pinned(BASE / "data/noaa.json", PREVIEW_SHA)
-    if data["snapshot_id"] != "noaa_20261119":
-        raise ValueError("Wrong reference source")
-    serving.validate_rows(data["rows"])
+    data = serving.validate(json.loads(read(path)))
+    reference = pinned(BASE / "data/noaa.json", REFERENCE_SHA)
+    # The full independent comparison is a claim in this edition of the UI.
+    # A revised source requires investigation, never silent substitution.
+    if reference["snapshot_id"] != "noaa_20261119" or data["rows"] != reference["rows"]:
+        raise ValueError("Warehouse and independent NOAA aggregates differ")
     return data
 
 
@@ -84,7 +83,6 @@ def load_data(path):
 
 def render(path=serving.OUTPUT):
     data = load_data(path)
-    full = data["atlas"]["snapshot_id"] == serving.SNAPSHOT
     notice = read(BASE / "GEOGRAPHY.md").split("```text\n")[1].split("```")[0]
     values = {
         "REPO": REPO + "/tree/portfolio/warehouse-explorer",
@@ -92,9 +90,10 @@ def render(path=serving.OUTPUT):
         "BASE": P4, "LICENSE": notice, "STYLE": read(BASE / "styles.css"),
         "PDF": P4 + "/product/report/WeatherForge_Historical_Report.pdf",
         "APP": read(BASE / "app.js"),
-        "SOURCE": "BigQuery · Published snapshot" if full else "NOAA reference · Independent preview",
-        "FOOTNOTE": "BigQuery · Dec 1 capture, verified Dec 2, 2026" if full else
-                    "NOAA map · Nov 19, 2026 / BigQuery evidence · Dec 2, 2026",
+        "SOURCE": "BigQuery · Published snapshot",
+        "FOOTNOTE": "BigQuery · Captured Dec 1, 2026 · Exported Dec 17, 2026",
+        "EXPORT": REPO + "/blob/portfolio/warehouse-explorer/sql/13_export_serving.sql",
+        "CHECK": REPO + "/blob/portfolio/warehouse-explorer/portfolio/SERVING.md",
         "DATA": json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c"),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], read(BASE / "template.html"))
@@ -111,4 +110,4 @@ if __name__ == "__main__":
             parser.error("Stale explorer. Run python portfolio/build.py and recheck.")
     else:
         dest.write_text(html, encoding="utf-8", newline="\n")
-    print("Verified explorer |", "BigQuery export" if serving.OUTPUT.exists() else "independent NOAA preview")
+    print("Verified BigQuery export | Full match with independent NOAA reference")

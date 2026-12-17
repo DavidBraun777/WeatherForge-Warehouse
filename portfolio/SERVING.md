@@ -1,6 +1,44 @@
 # Export the complete 2024 Serving grid
 
-The public P4 report contains 24 county and hazard pairs and a single monthly example from a replay. Its totals alone cannot recover the other data. To prepare the complete edition, retrieve the retained, published BigQuery snapshot `p2_20261201_01`. Do not backfill missing counties with zeroes or substitute the current NOAA table.
+The atlas uses the [verified aggregate](data/serving.json) from the December 1 capture, published December 2, 2026. The [P4 report](../product/README.md) retains the original 24 leading county and hazard pairs. This branch adds all 320 pairs and their monthly counts.
+
+## December 17, 2026 verification
+
+Two read-only GoogleSQL jobs ran in the US region in project `seis-732-david` with temporary results, session mode off and a 1 GiB cap per query. These are the measurements displayed in BigQuery Studio. Job IDs stay in the project history.
+
+| Job | Finished (Central) | Processed | Billed | Output |
+| --- | --- | ---: | ---: | --- |
+| [SQL 13](../sql/13_export_serving.sql) | 4:01:44 PM | 4.79 MB | 60 MB | 3,840 county, hazard and month rows |
+| Same SQL with the transfer wrapper below | 4:03:28 PM | 4.79 MB | 60 MB | 320 groups of 12 months |
+
+Studio truncated its JSON display for the first job. The second job placed the same SQL inside a common table expression and retained the month, Serving count and independent Raw count in every tuple. The complete JSON array passed [the importer](serving.py). Expanding it produced the same saved file byte for byte as importing the 3,840 unpacked rows. For a normal export, use SQL 13 directly.
+
+- All 3,840 Raw and Serving count comparisons matched. Of these groups, 309 recorded events and 3,531 had zero reports.
+- The 809 distinct events comprise 363 thunderstorm wind, 336 hail, 76 flash flood and 34 tornado reports. All 32 St. Louis County flash floods started in June.
+- The [independent NOAA aggregate](data/noaa.json) agrees on every Minnesota monthly count and all 320 annual totals and ranks. The comparison cannot verify national or individual event identity.
+- The canonical row SHA-256 is `dd087fbea4912c16e398c19f064634cc5ffefb4e9769bed0ceeb11ac52151494`. [build.py](build.py) checks the independent reference and refuses a missing or inconsistent export.
+
+<details>
+<summary>Reproduce the compact transfer in BigQuery Studio</summary>
+
+Replace the comment inside `cells` with [SQL 13](../sql/13_export_serving.sql), omitting its final semicolon. Save the grouped rows as one JSON array. Import that file with the same `--input` option used below. Each `monthly` string contains January through December in order. The importer checks group size, month sequence and both counts before writing.
+
+```sql
+WITH cells AS (
+  -- Insert SQL 13 here.
+)
+SELECT snapshot_id, calendar_year, county_fips, county_name, hazard,
+       annual_events, county_rank,
+       STRING_AGG(FORMAT('%d:%d:%d', month_number, month_events, raw_events),
+                  ',' ORDER BY month_number) AS monthly,
+       COUNT(*) AS group_size
+FROM cells
+GROUP BY snapshot_id, calendar_year, county_fips, county_name, hazard,
+         annual_events, county_rank
+ORDER BY hazard, county_rank, county_fips;
+```
+
+</details>
 
 ## Retrieve and verify
 

@@ -1,4 +1,4 @@
-"""Validate an offline preview, or stage a complete release in a new directory."""
+"""Validate the offline atlas, or stage a complete release in a new directory."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -23,14 +23,11 @@ def main():
     if dest is not None:
         if dest.exists() or dest.is_symlink():
             parser.error("Choose a new directory. Existing paths will not be overwritten.")
-        if not SERVING.is_file():
-            parser.error("Release blocked. Import the full SQL 13 export with portfolio/serving.py first.")
+    if not SERVING.is_file():
+        parser.error("Import the full SQL 13 export with portfolio/serving.py first.")
 
     python = sys.executable
-    if SERVING.exists() or SERVING.is_symlink():
-        run(python, "portfolio/serving.py", "--check")
-    else:
-        print("Preview only. Full Serving export absent. No release can be staged.", flush=True)
+    run(python, "portfolio/serving.py", "--check")
 
     for suite in ("tests", "product", "portfolio"):
         if not any((ROOT / suite).glob("test_*.py")):

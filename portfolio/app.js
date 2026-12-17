@@ -3,7 +3,6 @@ const $ = id => document.getElementById(id);
 const data = JSON.parse($('records').textContent);
 const {atlas, counties, phases, facts, report, check, base} = data;
 const names = Object.fromEntries(counties.map(c => [c.fips, c.name]));
-const sourceBQ = atlas.snapshot_id === report.snapshot_id;
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const hazards = ['flash flood', 'hail', 'thunderstorm wind', 'tornado'];
 const format = n => n.toLocaleString('en-US');
@@ -155,9 +154,7 @@ function renderMap() {
   const withReports=rows.filter(r=>r.n>0).length;
   $('summaryStrip').innerHTML=[[total,title(state.hazard)+' events · '+period()],[withReports,'Counties with this hazard · '+period()],[809,'All four hazards · 2024'],[80,'Counties represented · 2024']].map(([n,t])=>`<div><strong>${n}</strong><span>${t}</span></div>`).join('');
 }
-$('coverageText').innerHTML = (sourceBQ ? '<b>Published BigQuery export.</b> One complete capture, verified in December 2026.' :
-  '<b>Independent NOAA preview.</b> The statewide total of 809 and 24 leading rows match BigQuery. The full warehouse export is pending.') +
-  ' Hatched counties lack coverage. Zero means no eligible reports. Counts do not measure insured losses.';
+$('coverageText').innerHTML = '<b>Published BigQuery export.</b> Counts reflect 2024 reports. Hatching marks counties outside coverage. Zero means no eligible reports. Counts do not measure insured losses.';
 function setMonth(m) {
   state.month=m;
   $('ranking').scrollTop=0;
@@ -220,7 +217,7 @@ $('jsonDownload').onclick=()=>save('atlas.json',JSON.stringify(atlas),'applicati
 document.addEventListener('click',e=>{if (!e.target.closest('.download')) document.querySelector('.download').open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape') document.querySelector('.download').open=false;});
 
-// Lineage and playback always show retained BigQuery evidence, even in reference mode.
+// Lineage and playback show retained BigQuery evidence.
 const stages = [
   {name:'Raw', count:facts.raw_annual_rows, unit:'annual source rows', title:'Keep the full year before filtering',
    body:'The source contains one or more location records per event. The warehouse preserves nine fields for the full year, then selects Minnesota county reports for four hazards. State code 27 and county type C exclude other states and zone reports.',
@@ -234,12 +231,12 @@ const stages = [
    sql:'03_curate',file:'p3_20261202_01/lineage-trace'},
   {name:'Serving',count:report.monthly_rows,unit:'monthly counts',title:'Give every represented county a full calendar',
    body:'Each monthly row describes one county, hazard and month in one capture. The grid covers 80 represented counties × 4 hazards × 12 months. Empty groups have zero events. Seven counties fall outside this grid.',
-   trace:'The replay baseline has 32 St. Louis flash floods in June and 32 for the year. Only the start month receives each event. Annual rank comes from summing all 12 months, then ranking counties within the hazard.',
+   trace:'The published snapshot has 32 St. Louis flash floods in June and 32 for the year. Only the start month receives each event. Annual rank comes from summing all 12 months, then ranking counties within the hazard.',
    stats:[[report.represented_counties,'Counties'],[report.monthly_rows,'Monthly groups'],[report.monthly_rows/12,'Annual groups']],
    sql:'05_serving',file:'p3_20261202_01/report-check'},
   {name:'Published report',count:24,unit:'top-ranked pairs',title:'Keep counties tied at the cutoff',
    body:'The original P4 report keeps ranks one through five. Sorting by event count and then FIPS and taking only five rows per hazard would omit Winona for flash floods and Mower, St. Louis and Waseca for tornadoes.',
-   trace:'The published shortlist gives St. Louis County 32 flash floods and first place for 2024. The June detail comes from the recorded test of a frozen copy. The shortlist by itself cannot answer a monthly question.',
+   trace:'The published shortlist gives St. Louis County 32 flash floods and first place for 2024. The monthly export shows that all 32 started in June. The frozen replay confirms this independently of the shortlist.',
    stats:[[320,'Annual pairs'],[20,'Five rows per hazard'],[24,'Through rank five']],
    sql:'11_evidence',file:'p3_20261202_01/run-summary'}
 ];
@@ -268,13 +265,6 @@ $('checkRows').innerHTML= [
   ['Duplicate keys across both views',Number(check.duplicate_serving_key_groups)+Number(check.duplicate_annual_key_groups)]
 ].map(([label,val])=>`<div><span>${label}</span><b>${val} ${icon('tick')}</b></div>`).join('')+
   `<div class="evidence">${links([['sql/06_serving_check.sql','Independent query'],['evidence/p3_20261202_01/report-check.json','Check results']])}</div>`;
-const sourceNote=document.createElement('p');
-sourceNote.className='sourceNote';
-sourceNote.innerHTML=sourceBQ ?
-  'The map reads a validated export of this published BigQuery snapshot. The four replay phases are isolated test results.' :
-  `<b>The map uses an independent NOAA extract.</b> Its nationwide file has 69,802 distinct IDs compared with 69,801 in the BigQuery capture. The Minnesota total, all 24 shortlisted rankings and the June example agree. The full grid has not been reconciled to BigQuery. <a href="${atlas.provenance.url}">NOAA source file ↗</a>`;
-$('lineage').insertBefore(sourceNote,$('stages'));
-
 const phaseNames = ['Baseline','Same input','Change state','Restore'];
 const phaseDetails = [
   ['Start with a frozen copy','The selected event has one source row. It contributes once to the June count and once to the annual total.'],

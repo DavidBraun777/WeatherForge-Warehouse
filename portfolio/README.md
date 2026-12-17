@@ -17,15 +17,15 @@ Open the downloaded `index.html` in a browser with JavaScript enabled. If GitHub
 
 | View | Source and time | Verification |
 | --- | --- | --- |
-| County map and downloads in the preview | [NOAA NCEI 2024 event details](data/noaa.json), object updated November 19, 2026 | 80 represented counties, 320 county and hazard pairs, 3,840 monthly cells and 809 distinct events. The independent extract agrees with the 24 saved rankings and the June example. |
-| Warehouse lineage and replay | [December 1 BigQuery capture](../evidence/p2_20261201_01/run-summary.json) and [December 2 publication and tests](../evidence/p3_20261202_01/run-summary.json) | [Independent Raw comparison](../evidence/p3_20261202_01/report-check.json) and six monthly or annual comparisons with baseline. |
-| Full warehouse edition | [SQL 13](../sql/13_export_serving.sql) against published snapshot `p2_20261201_01`, pending import | Each monthly group must agree with an independent Raw count. Annual totals, ties and coverage must reconcile before the build accepts it. |
+| County map and downloads | [SQL 13](../sql/13_export_serving.sql) read the published BigQuery snapshot `p2_20261201_01` on December 17, 2026. [Saved aggregate](data/serving.json) | All 3,840 monthly counts match independent counts from retained Raw rows. Each of the 320 annual totals and ranks reconciles. |
+| Warehouse lineage and replay | [December 1 capture](../evidence/p2_20261201_01/run-summary.json) and [December 2 publication and tests](../evidence/p3_20261202_01/run-summary.json) | [Independent Raw comparison](../evidence/p3_20261202_01/report-check.json) and six monthly or annual comparisons with baseline. |
+| Independent build check | [NOAA NCEI 2024 event details aggregate](data/noaa.json), source updated November 19, 2026 | Every Minnesota county, hazard, monthly count, annual count and rank matched the BigQuery export. |
 
-The national NOAA file contains **69,802 distinct event IDs**. BigQuery recorded **69,801** in the national capture. The difference in those counts does not identify which records changed. Agreement on Minnesota totals and the shortlist cannot establish that every monthly cell matches. The preview therefore identifies its source in the header, downloads, lineage and footer. A verified export replaces the map data as a unit. An invalid export stops the build.
+**Why compare every month?** The national NOAA file contains 69,802 distinct event IDs. BigQuery recorded 69,801. Matching totals can conceal a report assigned to a different month. The build compares every group across the two sources and stops if a single value changes. Agreement applies to these Minnesota aggregates. It cannot establish that the two files contain identical individual events.
 
 **Read the map carefully.** All 87 Minnesota county outlines use [Census geography](GEOGRAPHY.md). Hatching marks counties outside the 80 represented by at least one eligible report in 2024. A zero means no report for this group within the active source. The map counts distinct event IDs for county-coded records, assigns each to its start month and includes four hazards. Month ranks are computed in the browser. Rank is one plus the number of counties with larger counts. The shortlist hides zero counts. **All 80 counties** includes them. Reports can belong to the same storm system. These counts cannot estimate severity, insured losses, exposure-adjusted risk or reporting completeness.
 
-## Reproduce the preview
+## Reproduce the atlas
 
 Run from the repository root with Python 3.12 and Node.js 24. The checked-in HTML includes all required data, styles, map geometry and JavaScript.
 
@@ -50,7 +50,7 @@ python -m playwright install chromium
 python portfolio/smoke.py
 ```
 
-## Rebuild with the warehouse results
+## Refresh the warehouse export
 
 Follow the [export instructions](SERVING.md) with an authorized account or import a saved aggregate result. The query uses the US region with a 1 GiB maximum bytes billed. Keep credentials, raw files and the original download out of Git. No visitor needs access to Google Cloud.
 
@@ -69,4 +69,4 @@ This build targets the retained 2024 capture. Refreshing that export does not in
 
 After grading, `python portfolio/gate.py --stage /path/to/new-directory` requires the full export and a fresh directory. It runs the validation suite before copying only `index.html` and `.nojekyll`. A separate manual review and publication decision are still required. The optional manual Actions package becomes available once the workflow reaches the default branch.
 
-**Accountability.** AI assisted with various parts of this project, including the explorer, export query and checks. The checks compare the shortlist with saved BigQuery evidence, rebuild the NOAA aggregate, exercise the SQL logic locally with temporary synthetic data, reject missing or altered input and verify browser downloads and playback. The SQL test uses a local translation. A BigQuery job record and the real 3,840-row result are still needed to verify the new export against the warehouse.
+**Accountability.** AI assisted with various parts of this project, including the explorer, export query and checks. [Two read-only BigQuery jobs](SERVING.md) returned the published results and a compact transfer of the same aggregates. The importer checked the independent Raw count for each month. The build matched the NOAA reference, the 24 saved rankings and the June replay example. A test moved one report between months while preserving annual ranks and totals. The comparison rejected that change. Browser checks covered all hazard and month combinations, downloads and playback.

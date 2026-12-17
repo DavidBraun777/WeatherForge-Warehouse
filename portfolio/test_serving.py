@@ -44,6 +44,23 @@ class ServingTests(unittest.TestCase):
     def setUp(self):
         self.records = fixture()
 
+    def test_studio_groups_retain_every_raw_count(self):
+        groups = []
+        for index in range(0, len(self.records), 12):
+            months = self.records[index:index + 12]
+            group = {k: v for k, v in months[0].items()
+                     if k not in ("month_number", "month_events", "raw_events")}
+            series = ",".join("{month_number}:{month_events}:{raw_events}".format(**r) for r in months)
+            groups.append(dict(group, monthly=series, group_size="12"))
+        restored = serving.parse_export(json.dumps(groups))
+        self.assertEqual(serving.convert(restored), serving.convert(self.records))
+        groups[0]["monthly"] = "1:0:1," + groups[0]["monthly"].split(",", 1)[1]
+        with self.assertRaisesRegex(ValueError, "Raw disagrees"):
+            serving.convert(serving.expand_groups(groups))
+        groups[0]["group_size"] = "11"
+        with self.assertRaisesRegex(ValueError, "Incomplete transfer"):
+            serving.expand_groups(groups)
+
     def test_array_ndjson_and_csv_are_equivalent(self):
         expected = serving.convert(self.records)
         self.assertEqual(len(expected["rows"]), 320)

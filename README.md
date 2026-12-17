@@ -6,7 +6,7 @@
 
 [**Download the interactive preview**](https://github.com/DavidBraun777/WeatherForge-Warehouse/raw/refs/heads/portfolio/warehouse-explorer/portfolio/index.html) · [Source and validation guide](portfolio/README.md) · [BigQuery export](sql/13_export_serving.sql)
 
-Open the downloaded HTML file locally. The map uses an independent NOAA extract pending the full BigQuery export. The lineage and replay use the saved BigQuery results. This branch leaves the [submitted P4 site](https://davidbraun777.github.io/WeatherForge-Warehouse/) and [grading commit](https://github.com/DavidBraun777/WeatherForge-Warehouse/commit/a02c5c56c8fc7031b5d2d9d529c6bf149235de57) intact.
+Open the downloaded HTML file locally. The map and downloads use a [December 17 export](portfolio/data/serving.json) from the published BigQuery snapshot. All **3,840 monthly counts** and **320 annual totals and ranks** agree with a separate NOAA extract. [See the checks](portfolio/SERVING.md). This branch leaves the [submitted P4 site](https://davidbraun777.github.io/WeatherForge-Warehouse/) and [grading commit](https://github.com/DavidBraun777/WeatherForge-Warehouse/commit/a02c5c56c8fc7031b5d2d9d529c6bf149235de57) intact.
 
 [![Minnesota county map of 2024 flash flood reports with St. Louis County selected, a monthly chart and tied county rankings](portfolio/preview.png)](portfolio/README.md)
 

@@ -129,10 +129,32 @@ def convert(records):
                      "provenance": provenance(rows)})
 
 
+def expand_groups(groups):
+    """Restore SQL 13 rows from the grouped BigQuery Studio transport."""
+    require(len(groups) == 320, "Expected 320 transfer groups")
+    records = []
+    for group in groups:
+        require(isinstance(group, dict) and "monthly" in group and "group_size" in group
+                and isinstance(group["monthly"], str), "Invalid transfer group")
+        parts = group["monthly"].split(",")
+        require(number(group["group_size"]) == len(parts) == 12, "Incomplete transfer group")
+        base = {k: v for k, v in group.items() if k not in ("group_size", "monthly")}
+        require(set(base) == EXPORT_FIELDS - {"month_number", "month_events", "raw_events"},
+                "Unexpected transfer fields")
+        for index, token in enumerate(parts, 1):
+            month, events, raw = token.split(":")
+            require(number(month) == index, "Expected ordered months")
+            records.append(dict(base, month_number=month, month_events=events, raw_events=raw))
+    return records
+
+
 def parse_export(text):
     text = text.lstrip("\ufeff").strip()
     if text.startswith("["):
-        return json.loads(text)
+        rows = json.loads(text)
+        if rows and isinstance(rows[0], dict) and "monthly" in rows[0]:
+            return expand_groups(rows)
+        return rows
     if text.startswith("{"):
         return [json.loads(line) for line in text.splitlines() if line.strip()]
     reader = csv.DictReader(io.StringIO(text))

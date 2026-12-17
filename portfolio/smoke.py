@@ -17,6 +17,7 @@ def exercise(page):
     page.goto((BASE / "index.html").as_uri())
     el = page.locator
     data = json.loads(el("#records").text_content())["atlas"]
+    assert data == json.loads((BASE / "data/serving.json").read_text(encoding="utf-8"))
     assert el(".county[data-fips]").count() == 87
     assert el('.county[fill="url(#hatch)"]').count() == 7
     assert el(".metric strong").inner_text() == "32"
