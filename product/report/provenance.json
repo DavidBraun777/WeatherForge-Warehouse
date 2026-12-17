@@ -1,0 +1,62 @@
+{
+  "source_commit": "cd72ad1cd04cb98010ce9962d588582198bdabf4",
+  "snapshot_id": "p2_20261201_01",
+  "event_year": 2024,
+  "captured_at": "2026-12-01 22:24:56.172994 UTC",
+  "published_on": "2026-12-02",
+  "annual_source": "P3 leading_counties, reconciled to P2 acceptance D",
+  "june_source": "Frozen input replay, baseline phase only",
+  "rank_at_most_five": 24,
+  "five_rows_per_hazard": 20,
+  "omitted_by_row_limit": [
+    {
+      "snapshot_id": "p2_20261201_01",
+      "calendar_year": 2024,
+      "county_fips": "27169",
+      "county_name": "WINONA",
+      "hazard": "flash flood",
+      "reported_events": 3,
+      "county_rank": 5
+    },
+    {
+      "snapshot_id": "p2_20261201_01",
+      "calendar_year": 2024,
+      "county_fips": "27099",
+      "county_name": "MOWER",
+      "hazard": "tornado",
+      "reported_events": 2,
+      "county_rank": 2
+    },
+    {
+      "snapshot_id": "p2_20261201_01",
+      "calendar_year": 2024,
+      "county_fips": "27137",
+      "county_name": "ST. LOUIS",
+      "hazard": "tornado",
+      "reported_events": 2,
+      "county_rank": 2
+    },
+    {
+      "snapshot_id": "p2_20261201_01",
+      "calendar_year": 2024,
+      "county_fips": "27161",
+      "county_name": "WASECA",
+      "hazard": "tornado",
+      "reported_events": 2,
+      "county_rank": 2
+    }
+  ],
+  "source_sha256": {
+    "evidence/p2_20261201_01/acceptance-D-rankings.json": "fc4d8557fdda570c2b7a8def4897d7b410b498c77cd103e7f248b4671d687446",
+    "evidence/p2_20261201_01/run-summary.json": "a090bff08d765d54eb1e5aaeba908656ccd7c5b9c63f9fcad142f26eb9408f51",
+    "evidence/p3_20261202_01/lineage-trace.json": "000b3f0a9749b6e8e8a6dde212f33e9d4218a375344400d2c810f49364647867",
+    "evidence/p3_20261202_01/report-check.json": "19ec9136d8328135c8a91a83087b2edfd06507941a5e82beff31e8d56a5d2624",
+    "evidence/p3_20261202_01/run-summary.json": "c9268ad0505498e61e724fdfcbb78842b7e7eb4e9b2139d1d099f48154da24a3"
+  },
+  "output_sha256": {
+    "WeatherForge_Historical_Report.pdf": "5a3bf4d907b276b42916b2ccb4695f466c96dcdb191793dd24511f9f05a8f37c",
+    "index.html": "6c42a9d27c4d972e06dacdfc26563dbcd92131cbe1a7f0be3e7cea98e75b2f97",
+    "leading_counties.csv": "c4b6b841f194f8b8260f2333d58e8f672202574da367db10f95c7668490e35c3",
+    "leading_counties.json": "11b7cc21f121789d29c753402c1a17722ad028f3639afbb32f31a8500a0a7cb1"
+  }
+}

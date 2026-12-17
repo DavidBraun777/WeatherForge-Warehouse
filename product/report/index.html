@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeatherForge | Minnesota storm reports, 2024</title>
+<style>
+:root{--ink:#12332f;--muted:#47645f;--green:#116957;--line:#ccdbd3;--paper:#f6f8f4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);font:1rem/1.55 system-ui,sans-serif;color:var(--ink)}
+main{max-width:1160px;margin:auto;padding:0 36px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.035em;text-wrap:balance}
+h1{font:normal clamp(2.45rem,4.7vw,3.8rem)/1.02 Georgia,serif;letter-spacing:-.048em;margin:12px 0 16px}
+h2{font-size:1.5rem}
+h3{font-size:1.25rem}
+p{color:var(--muted)}
+p+p{margin-top:.8em}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #b66a00;outline-offset:4px}
+code{overflow-wrap:anywhere;color:var(--ink);font-size:.92em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,.head,.compare,.brand,.links,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:19px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.23rem;line-height:1;letter-spacing:-.045em;gap:9px}
+.brand svg{color:var(--green)}
+.links,nav{gap:10px 22px;font-size:.84rem;font-weight:650;justify-content:start}
+.intro,.reading,#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.intro{padding:32px 0;gap:5%;align-items:center}
+.kicker{color:var(--green);font-size:.69rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.scope{font-size:.95rem;color:var(--ink);margin-top:17px}
+.scope strong{font-variant-numeric:tabular-nums;font-size:1.15em}
+aside{background:var(--ink);color:white;padding:25px 28px;border-radius:13px}
+aside .kicker{color:#ffda89}
+aside h2{margin:9px 0 13px}
+aside p{font-size:.91rem;color:#e2f0eb}
+aside a{color:#c0efdb}
+.controls{border-top:1px solid var(--line);padding:22px 0 7px}
+#selector{font-size:.88rem;font-weight:650}
+select{background:white;color:var(--ink);font:inherit;border:1px solid #879f99;border-radius:6px;padding:9px;margin-left:5px;cursor:pointer}
+.guide,.compare,.reading,.methods{font-size:.9rem}
+.compare{font-size:.86rem;color:var(--green);margin-top:12px}
+.compare label{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600}
+input{width:17px;height:17px;margin:0;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+#status{color:var(--muted);font-variant-numeric:tabular-nums}
+#panels{gap:18px;margin:16px 0 30px}
+#panels.single{grid-template-columns:1fr}
+.hazard-panel{padding:19px 21px 13px;border:1px solid var(--line);border-radius:11px;background:white}
+.head span{font-size:.78rem;color:var(--muted)}
+table{margin-top:10px;width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;overflow-wrap:anywhere;font-size:.92rem;font-variant-numeric:tabular-nums}
+thead th{font-size:.68rem;text-transform:uppercase;letter-spacing:.075em;color:var(--muted);font-weight:650}
+thead th:first-child{width:48px}
+thead th:last-child{text-align:right;width:44%}
+th,td{padding:6px 3px}
+tbody tr{border-top:1px solid #e1eae5}
+tbody th{font-weight:600}
+small{display:inline-block;margin-left:.4em;font-size:.7rem;color:var(--muted);font-weight:400;white-space:nowrap}
+.rank{padding-left:11px;color:var(--muted)}
+.count{padding-right:0}
+.count div{position:relative;padding-right:36px}
+.count span{display:block;height:12px;border-radius:0 2px 2px 0;background:#73af9d}
+tbody tr:first-child .count span{background:var(--green)}
+.count strong{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.highlight .beyond-five{background:#fff0cc;box-shadow:inset 4px 0 #99570a}
+.highlight .beyond-five .count span{background:#a36011}
+.highlight .beyond-five .rank::after{content:"*";color:#75450b;font-weight:bold}
+.reading{gap:5%;border-top:1px solid var(--line);padding:25px 0}
+.reading h2,.methods h2{font-size:1.15rem;margin-bottom:10px}
+.methods{background:#e8f0e9;padding:22px 24px;border-radius:10px}
+nav{margin-top:17px}
+footer{font-size:.78rem;color:var(--muted);padding:20px 0 32px}
+@media(max-width:1000px){
+  main{padding:0 24px}
+  small{display:block;margin:0}
+  .intro{gap:3%}
+  aside{padding:20px}
+  .hazard-panel{padding:16px}
+}
+@media(max-width:775px){
+  .intro,.reading,#panels{grid-template-columns:1fr;gap:18px}
+  .intro{padding:24px 0}
+  .compare{gap:6px}
+  main{padding:0 16px}
+  .links,nav{gap:10px 16px}
+  .methods{padding:18px}
+}
+@media(max-width:440px){
+  h1{font-size:2.2rem}
+  .scope{font-size:.84rem}
+  .hazard-panel{padding:14px 12px}
+  thead th:first-child{width:41px}
+  thead th:last-child{width:39%}
+  .count div{padding-right:27px}
+  .rank{padding-left:8px}
+  .kicker{font-size:.64rem;letter-spacing:.06em}
+  .head{gap:6px}
+  h3{font-size:1.1rem}
+  #selector label{display:block}
+  select{margin:3px 0}
+}
+@media print{
+  body{background:white;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{padding:0}
+  .links,#selector,.compare{display:none}
+  #panels,#panels.single{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hazard-panel,.hazard-panel[hidden]{display:block!important;padding:10px;break-inside:avoid}
+  .highlight .beyond-five{background:white;box-shadow:none}
+  .highlight .beyond-five .count span{background:#73af9d}
+  .highlight .beyond-five .rank::after{content:none}
+  .reading,article,aside,.methods{break-inside:avoid}
+  .intro{grid-template-columns:1fr 1fr;padding:12px 0}
+  h1{font-size:24pt}
+  h2,h3{font-size:13pt}
+  .scope,aside p,table,.guide,.reading,.methods{font-size:9pt}
+  th,td{padding:3px}
+  small{font-size:7pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" width="34" height="25" viewBox="0 0 34 25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9h17a4 4 0 1 0-4-4M2 14h25a4 4 0 1 0-4-4M6 19h11a3 3 0 1 1-3 3"/></svg>WeatherForge</div>
+<div class="links"><a href="WeatherForge_Historical_Report.pdf">Open PDF</a><a href="leading_counties.csv" download>Download CSV · 24 rows</a></div>
+</header>
+<section class="intro">
+<div>
+<p class="kicker">Insurance preparedness &nbsp; / &nbsp; Historical review</p>
+<h1>Minnesota storm reports, 2024</h1>
+<p>Which counties had the most reported events for each hazard? Insurance analysts can use these rankings to choose a case for an exercise.</p>
+<p class="scope"><strong>809</strong> distinct events &nbsp;·&nbsp; <strong>80</strong> counties &nbsp;·&nbsp; <strong>4</strong> hazards</p>
+</div>
+<aside>
+<p class="kicker">Suggested flash flood exercise</p>
+<h2>St. Louis County in June</h2>
+<p>The published annual ranking shows <b>32 events</b> in St. Louis County and <b>5</b> in Itasca, the runner-up.</p>
+<p>In a replay of the frozen source, all 32 St. Louis flash floods began in June 2024. Check which reports came from the same storm before choosing a scenario. <a href="#trace">Trace the count</a></p>
+</aside>
+</section>
+<section aria-labelledby="ranking-title">
+<div class="head controls">
+<h2 id="ranking-title">Annual county rankings</h2>
+<div id="selector" hidden>
+<label for="hazard">Hazard</label>
+<select id="hazard" aria-controls="panels"><option value="all">All hazards</option><option value="flash flood">Flash flood</option><option value="hail">Hail</option><option value="thunderstorm wind">Thunderstorm wind</option><option value="tornado">Tornado</option></select>
+</div>
+</div>
+<p class="guide">Ranks 1–5 include ties. Each chart scales to its own leader. Use the printed counts to compare hazards.</p>
+<div class="compare" hidden>
+<label><input type="checkbox" id="compare" aria-controls="panels"> Highlight rows a five-county limit would drop</label>
+<span id="status" role="status" aria-live="polite"></span>
+</div>
+<div id="panels"><section class="hazard-panel" data-hazard="flash flood" aria-labelledby="heading-flash-flood">
+<div class="head"><h3 id="heading-flash-flood">Flash flood</h3><span>6 counties</span></div>
+<table>
+<caption class="sr">Minnesota flash flood events in 2024, ranks one through five with ties</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">County</th><th scope="col">Events</th></tr></thead>
+<tbody><tr>
+<td class="rank">1</td>
+<th scope="row">St. Louis <small>FIPS 27137</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:100.0000%"></span><strong>32</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Itasca <small>FIPS 27061</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:15.6250%"></span><strong>5</strong></div></td>
+</tr><tr>
+<td class="rank">3</td>
+<th scope="row">Lake <small>FIPS 27075</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:12.5000%"></span><strong>4</strong></div></td>
+</tr><tr>
+<td class="rank">3</td>
+<th scope="row">Mower <small>FIPS 27099</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:12.5000%"></span><strong>4</strong></div></td>
+</tr><tr>
+<td class="rank">5</td>
+<th scope="row">Fillmore <small>FIPS 27045</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:9.3750%"></span><strong>3</strong></div></td>
+</tr><tr class="beyond-five">
+<td class="rank">5</td>
+<th scope="row">Winona <small>FIPS 27169</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:9.3750%"></span><strong>3</strong></div></td>
+</tr></tbody>
+</table></section>
+<section class="hazard-panel" data-hazard="hail" aria-labelledby="heading-hail">
+<div class="head"><h3 id="heading-hail">Hail</h3><span>5 counties</span></div>
+<table>
+<caption class="sr">Minnesota hail events in 2024, ranks one through five with ties</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">County</th><th scope="col">Events</th></tr></thead>
+<tbody><tr>
+<td class="rank">1</td>
+<th scope="row">St. Louis <small>FIPS 27137</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:100.0000%"></span><strong>39</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Itasca <small>FIPS 27061</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>26</strong></div></td>
+</tr><tr>
+<td class="rank">3</td>
+<th scope="row">Cass <small>FIPS 27021</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:43.5897%"></span><strong>17</strong></div></td>
+</tr><tr>
+<td class="rank">4</td>
+<th scope="row">Crow Wing <small>FIPS 27035</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:30.7692%"></span><strong>12</strong></div></td>
+</tr><tr>
+<td class="rank">4</td>
+<th scope="row">Todd <small>FIPS 27153</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:30.7692%"></span><strong>12</strong></div></td>
+</tr></tbody>
+</table></section>
+<section class="hazard-panel" data-hazard="thunderstorm wind" aria-labelledby="heading-thunderstorm-wind">
+<div class="head"><h3 id="heading-thunderstorm-wind">Thunderstorm wind</h3><span>5 counties</span></div>
+<table>
+<caption class="sr">Minnesota thunderstorm wind events in 2024, ranks one through five with ties</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">County</th><th scope="col">Events</th></tr></thead>
+<tbody><tr>
+<td class="rank">1</td>
+<th scope="row">Hennepin <small>FIPS 27053</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:100.0000%"></span><strong>31</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Fillmore <small>FIPS 27045</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:48.3871%"></span><strong>15</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">St. Louis <small>FIPS 27137</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:48.3871%"></span><strong>15</strong></div></td>
+</tr><tr>
+<td class="rank">4</td>
+<th scope="row">Stearns <small>FIPS 27145</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:41.9355%"></span><strong>13</strong></div></td>
+</tr><tr>
+<td class="rank">5</td>
+<th scope="row">Otter Tail <small>FIPS 27111</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:38.7097%"></span><strong>12</strong></div></td>
+</tr></tbody>
+</table></section>
+<section class="hazard-panel" data-hazard="tornado" aria-labelledby="heading-tornado">
+<div class="head"><h3 id="heading-tornado">Tornado</h3><span>8 counties</span></div>
+<table>
+<caption class="sr">Minnesota tornado events in 2024, ranks one through five with ties</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">County</th><th scope="col">Events</th></tr></thead>
+<tbody><tr>
+<td class="rank">1</td>
+<th scope="row">Aitkin <small>FIPS 27001</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:100.0000%"></span><strong>3</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Anoka <small>FIPS 27003</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Crow Wing <small>FIPS 27035</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Dodge <small>FIPS 27039</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr>
+<td class="rank">2</td>
+<th scope="row">Goodhue <small>FIPS 27049</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr class="beyond-five">
+<td class="rank">2</td>
+<th scope="row">Mower <small>FIPS 27099</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr class="beyond-five">
+<td class="rank">2</td>
+<th scope="row">St. Louis <small>FIPS 27137</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr><tr class="beyond-five">
+<td class="rank">2</td>
+<th scope="row">Waseca <small>FIPS 27161</small></th>
+<td class="count"><div><span aria-hidden="true" style="width:66.6667%"></span><strong>2</strong></div></td>
+</tr></tbody>
+</table></section></div>
+</section>
+<section class="reading">
+<article>
+<h2>Why keep the ties?</h2>
+<p>Taking only five counties per hazard would cut the list from <b>24 to 20</b> entries. Sorting by event count from highest to lowest and then by ascending county code would exclude Winona, tied for fifth in flash floods. It would also exclude Mower, St. Louis and Waseca, all tied for second in tornadoes.</p>
+<p>Keeping shared ranks lets the analyst consider every tied county. A missing county may fall below the cutoff or outside the captured coverage. Do not assume zero events.</p>
+</article>
+<article id="trace">
+<h2>How June adds up</h2>
+<p>For St. Louis County (FIPS 27137), the warehouse groups distinct flash flood events by their recorded start month. It sums all 12 months for the annual count. The published shortlist shows annual figures only.</p>
+<p>The <a href="https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/cd72ad1cd04cb98010ce9962d588582198bdabf4/evidence/p3_20261202_01/run-summary.json">frozen replay</a> supplies the June detail. In that test copy, moving one event outside Minnesota reduced both June and the year from 32 to 31. St. Louis still ranked first. Restoring the record returned both counts to 32.</p>
+</article>
+</section>
+<section class="methods" aria-labelledby="source-title">
+<h2 id="source-title">Source and coverage</h2>
+<p>NOAA Storm Events in BigQuery, <code>bigquery-public-data.noaa_historic_severe_storms.storms_2024</code>. Filters select Minnesota (state FIPS 27), county records (<code>cz_type = 'C'</code>) and the four hazards above. FIPS is the geographic code identifying each county.</p>
+<p>Of 85,896 source rows, 885 qualify. Multiple locations can refer to one event, so the warehouse counts each eligible event ID once per capture. The full total of 809 includes counties below the displayed ranks. It stays fixed when you select a hazard.</p>
+<p>These reports cannot establish reporting completeness, insured losses or future risk. Estimating losses would require exposure, severity and claims data. The saved shortlist includes 24 of the 320 annual county and hazard combinations. The full monthly series is outside this export.</p>
+<p>The warehouse captured <code>p2_20261201_01</code> on December 1, 2026 and verified the results on December 2, 2026. This file stays fixed when opened. For later NOAA corrections, validate and publish a new capture, export its rankings and rebuild the report.</p>
+<nav aria-label="Warehouse evidence">
+<a href="https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/cd72ad1cd04cb98010ce9962d588582198bdabf4/sql/05_serving.sql">Ranking SQL</a>
+<a href="https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/cd72ad1cd04cb98010ce9962d588582198bdabf4/evidence/p3_20261202_01/lineage-trace.json">Source counts</a>
+<a href="https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/cd72ad1cd04cb98010ce9962d588582198bdabf4/evidence/p3_20261202_01/report-check.json">Independent checks</a>
+<a href="https://github.com/DavidBraun777/WeatherForge-Warehouse/blob/cd72ad1cd04cb98010ce9962d588582198bdabf4/docs/p2-build.md">Warehouse run instructions</a>
+</nav>
+</section>
+<footer>David Braun &nbsp; · &nbsp; WeatherForge Warehouse &nbsp; · &nbsp; SEIS 732</footer>
+</main>
+<script>
+const selector = document.getElementById("hazard");
+const compare = document.getElementById("compare");
+const panels = document.getElementById("panels");
+const statusText = document.getElementById("status");
+function updateView() {
+  let visible = 0, omitted = 0;
+  for (const panel of panels.children) {
+    panel.hidden = selector.value !== "all" && panel.dataset.hazard !== selector.value;
+    if (!panel.hidden) {
+      visible += panel.querySelectorAll("tbody tr").length;
+      omitted += panel.querySelectorAll(".beyond-five").length;
+    }
+  }
+  panels.classList.toggle("single", selector.value !== "all");
+  panels.classList.toggle("highlight", compare.checked);
+  const selected = selector.options[selector.selectedIndex].text;
+  statusText.textContent = selected + " · " + visible + " rows" +
+    (compare.checked ? " · " + omitted + " would be dropped" : "");
+}
+document.getElementById("selector").hidden = false;
+document.querySelector(".compare").hidden = false;
+selector.addEventListener("change", updateView);
+compare.addEventListener("change", updateView);
+updateView();
+</script>
+</body>
+</html>
