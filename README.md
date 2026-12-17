@@ -2,7 +2,7 @@
 
 **Minnesota storm reports, 2024** · David Braun · SEIS 732 · P4
 
-[**Open the two-page report (PDF)**](product/report/WeatherForge_Historical_Report.pdf) · [Rankings (CSV)](product/report/leading_counties.csv) · [Interactive version and verification guide](product/README.md)
+[**Open the interactive dashboard**](https://davidbraun777.github.io/WeatherForge-Warehouse/) · [Two-page report (PDF)](product/report/WeatherForge_Historical_Report.pdf) · [Rankings (CSV)](product/report/leading_counties.csv) · [Product guide and verification](product/README.md)
 
 Which county should a Minnesota insurance analyst investigate first for a severe-weather preparedness exercise? Select a hazard and compare **distinct reported events** across the 80 counties represented in this BigQuery capture.
 
@@ -15,9 +15,9 @@ Which county should a Minnesota insurance analyst investigate first for a severe
 
 **Start a flash flood review in St. Louis County in June 2024.** The published annual ranking shows 32 events. A [replay of the frozen input](evidence/p3_20261202_01/run-summary.json) places all 32 in June. Check which reports share a storm system before selecting an exercise scenario. These counts alone cannot estimate insured losses.
 
-The report retains ties through fifth place. A five-row cap per hazard would omit **four equally ranked entries**. [See the comparison](product/README.md#why-the-shortlist-has-24-rows) or open the offline HTML edition and highlight the affected counties.
+The report retains ties through fifth place. A five-row cap per hazard would omit **four equally ranked entries**. [See the comparison](product/README.md#why-the-shortlist-has-24-rows) or select **Highlight rows a five-county limit would drop** on the dashboard.
 
-**Access and dates.** The PDF opens from this public repository without an app, credentials or BigQuery access. If GitHub's preview is unavailable, use **Download raw file**. The warehouse captured the source on **December 1, 2026** and published the validated results on **December 2**. This fixed report uses one capture, `p2_20261201_01`. Opening it never refreshes the data.
+**Access and dates.** The dashboard and PDF are public. Neither requires a login, installation or access to BigQuery. If GitHub's preview is unavailable, use **Download raw file**. The warehouse captured the source on **December 1, 2026** and published the validated results on **December 2**. This fixed report uses one capture, `p2_20261201_01`. Opening it never refreshes the data.
 
 [Trace the 32 events](product/README.md#trace-the-32-flash-floods) · [Rebuild and refresh](product/README.md#reproduce-this-edition) · [AI assistance and verification](product/README.md#accountability)
 

@@ -1,16 +1,17 @@
 # Minnesota storm reports for 2024
 
-[**Open the report (PDF)**](report/WeatherForge_Historical_Report.pdf) · [CSV](report/leading_counties.csv) · [JSON](report/leading_counties.json) · [Source and file checksums](report/provenance.json)
+[**Explore the dashboard**](https://davidbraun777.github.io/WeatherForge-Warehouse/) · [Report (PDF)](report/WeatherForge_Historical_Report.pdf) · [CSV](report/leading_counties.csv) · [JSON](report/leading_counties.json) · [Source and file checksums](report/provenance.json)
 
 For a Minnesota insurance analyst planning a flash flood exercise, **start with St. Louis County in June**. The 2024 ranking shows 32 reported events there, compared with 5 in Itasca. The frozen replay puts all 32 in June. Before choosing a scenario, check whether several reports describe the same weather system.
 
 ## How to use the report
 
 - **Read or print** the two-page PDF. Page 1 compares counties within four hazards. Page 2 shows how the shortlist changes under a five-row limit and how to verify the June result. GitHub's **Download raw file** works if the preview fails.
-- **Explore by hazard** by downloading the repository ZIP from **Code → Download ZIP** and extracting it. Open [product/report/index.html](report/index.html) locally. GitHub shows the HTML source in its file viewer. Select **Flash flood**, then **Highlight rows a five-county limit would drop**. Try **Tornado** next. Keep the report folder together for the PDF and CSV links.
+- **Explore by hazard** on [GitHub Pages](https://davidbraun777.github.io/WeatherForge-Warehouse/). Select **Flash flood**, then **Highlight rows a five-county limit would drop**. Try **Tornado** next. The PDF and CSV links always include all four hazards.
+- **Work offline** by downloading the repository ZIP from **Code → Download ZIP** and extracting it. Open [product/report/index.html](report/index.html) locally. Keep the report folder together for the PDF and CSV links.
 - **Compare printed counts** across panels. Each panel scales its bars to its own highest count. The headline 809 covers the full selection of events, including counties below the cutoff. A hazard filter changes the visible rows only.
 
-All three paths use public aggregates. No app server, Python installation or Google account is needed to read them. The HTML tables also work without JavaScript. The product gives readers no access to the underlying private warehouse. No change to BigQuery permissions is required for this delivery.
+All formats use public aggregates. No app server, Python installation or Google account is needed to read them. The HTML tables also work without JavaScript. The product gives readers no access to the underlying private warehouse. No change to BigQuery permissions is required for this delivery.
 
 ## Why the shortlist has 24 rows
 
@@ -69,6 +70,12 @@ The maintainer refreshes this historical report when a newer NOAA capture is nee
 3. Export the new Curated result D, P2 summary, P3 summary, check and lineage into new evidence directories. Update the source paths, pinned revision, dates, assertions, case study, PDF and HTML text together. Rebuild and run the checks above. Compare the displayed rows to the new export, inspect the links and verify the reader can open the product. Never sum across captures.
 
 A zero in the monthly grid means no eligible report in the capture. An absent county in the shortlist may simply be below the cutoff. The 80 represented counties reflect source coverage. Reporting completeness and differences in exposure remain unknown. Estimating insured losses would require severity, property exposure and claims data. A useful next release would export all validated monthly groups and add storm-system identifiers for scenario review.
+
+## GitHub Pages delivery
+
+The [public dashboard](https://davidbraun777.github.io/WeatherForge-Warehouse/) serves the same HTML, PDF, CSV, JSON and provenance files as [the committed report](report/). A reader can now go straight to the filters without downloading a ZIP. The [initial deployment](https://github.com/DavidBraun777/WeatherForge-Warehouse/actions/runs/50164289860) used the [verified report files](https://github.com/DavidBraun777/WeatherForge-Warehouse/tree/3a784878a1bbe2be01bf45f12850abdd918048a8/product/report). A public browser check confirmed all 24 rows, the four hazard filters, the four highlighted omissions, the PDF and the CSV download.
+
+GitHub Pages publishes the root of the dedicated `gh-pages` branch. Changes to `master` alone do not update the live site. To release a checked refresh, copy just the five files from `product/report/` to the root of `gh-pages`, keep the empty `.nojekyll` file, and commit and push that branch. Confirm the Pages deployment succeeds, then repeat the browser checks against the new export. Never put Raw data or credentials in the publishing branch.
 
 ## Accountability
 
